@@ -26,13 +26,13 @@ const work = [
   },
   {
     name: "Galilei",
-    role: "Software Engineer",
+    role: "Investment Team & SWE",
     url: "https://galilei.co.uk",
     logo: "/logos/galilei-mark.svg",
     preview: "/previews/galilei.jpg",
     dates: "2022 – 24",
     description:
-      "Wealth management firm running institutional multi-asset portfolios with alternative allocations for families, charities, and foundations. Built the firm's data pipelines from scratch.",
+      "London multi-family office managing over $1B in multi-asset portfolios, with alternative allocations, for families, charities, and foundations. Built the firm's data pipelines from scratch.",
   },
 ];
 
