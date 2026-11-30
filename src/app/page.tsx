@@ -32,7 +32,7 @@ const work = [
     preview: "/previews/galilei.jpg",
     dates: "2022 – 24",
     description:
-      "Institutional wealth manager spun out of Goldman Sachs, managing over $1B in multi-asset portfolios with a specialty in alternatives.",
+      "Institutional wealth manager spun out of Goldman Sachs, managing over $1B in multi-asset class portfolios with a specialty in alternatives.",
   },
 ];
 
