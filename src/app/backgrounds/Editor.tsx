@@ -60,7 +60,7 @@ function Thumbnail({ version, queue }: { version: Version; queue: Queue }) {
       width={300}
       height={169}
       ref={ref}
-      className="aspect-video w-full rounded-md"
+      className="aspect-video w-full rounded-md object-cover max-lg:max-h-[clamp(32px,calc(17svh-79px),70px)]"
     />
   );
 }
@@ -80,26 +80,6 @@ export default function Editor() {
   const preview = useRef<HTMLCanvasElement>(null);
   const { active, versions } = doc;
   const current = versions[active];
-  const strip = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = strip.current!;
-    function wheel(e: WheelEvent) {
-      if (e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY))
-        return;
-      e.preventDefault();
-      const unit =
-        e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientWidth : 1;
-      el.scrollLeft += e.deltaY * unit;
-    }
-    el.addEventListener("wheel", wheel, { passive: false });
-    return () => el.removeEventListener("wheel", wheel);
-  }, []);
-  useEffect(() => {
-    strip.current?.children[active]?.scrollIntoView({
-      inline: "nearest",
-      block: "nearest",
-    });
-  }, [active, panel]);
   const [width, height] = sizes[size];
   const [cpu, setCpu] = useState(false);
   const renderer = useRef<ReturnType<typeof createPreview>>(null);
@@ -226,7 +206,7 @@ export default function Editor() {
               aspectRatio: width / height,
               maxWidth: "calc(" + width / height + " * var(--preview-height))",
             }}
-            className="mx-auto w-full [--preview-height:29svh] lg:[--preview-height:min(48svh,calc(100cqh-215px))] cursor-grab touch-pan-y touch-pinch-zoom rounded-xl active:cursor-grabbing"
+            className="mx-auto w-full [--preview-height:clamp(72px,calc(70svh-300px),29svh)] lg:[--preview-height:calc(100cqh-174px-18.75cqw)] cursor-grab touch-pan-y touch-pinch-zoom rounded-xl active:cursor-grabbing"
             onPointerDown={(e) => {
               if (e.pointerType === "touch") return;
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -287,7 +267,7 @@ export default function Editor() {
               : "hidden lg:block"
           }
         >
-          <div className={row + " !mt-5"}>
+          <div className={row + " !mt-3 lg:!mt-5"}>
             <h2 className={heading}>Versions</h2>
             <div className="flex gap-4">
               <button
@@ -326,16 +306,14 @@ export default function Editor() {
             </div>
           </div>
           <div
-            ref={strip}
             role="region"
             aria-label="Versions"
-            tabIndex={0}
-            className="-mx-1 flex gap-3 overflow-x-auto overscroll-x-contain scroll-px-1 p-1 [scrollbar-width:thin] [scrollbar-color:var(--line)_transparent]"
+            className="grid grid-cols-4 gap-x-2 gap-y-2 pb-1 [@media(min-height:820px)_and_(max-width:639px)]:grid-cols-3 sm:gap-x-3 lg:grid-cols-6 lg:gap-y-3"
           >
             {versions.map((version) => {
               const i = version.i;
               return (
-                <div key={i} className="w-[108px] shrink-0 lg:w-[116px]">
+                <div key={i} className="min-w-0">
                   <button
                     aria-pressed={i === active}
                     className="block w-full rounded-md aria-pressed:outline aria-pressed:outline-1 aria-pressed:outline-offset-2"
@@ -350,7 +328,7 @@ export default function Editor() {
                     <Thumbnail queue={queue} version={version} />
                   </button>
                   <select
-                    className="mt-2 w-full truncate bg-[var(--bg)] py-1 text-[13px] text-[var(--grey-1)]"
+                    className="mt-1 block w-full truncate bg-[var(--bg)] py-0.5 text-xs sm:text-[13px] lg:py-1 text-[var(--grey-1)]"
                     aria-label={presets[i][0] + " palette"}
                     value={version.name}
                     onChange={(e) => choose(e.target.value, i)}
