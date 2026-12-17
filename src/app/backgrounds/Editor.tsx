@@ -18,7 +18,6 @@ import {
   type Version,
 } from "./gradient";
 
-const perPage = 6;
 const panels = ["Versions", "Adjustments", "Palettes"] as const;
 const sizes = [
   [3840, 2160],
@@ -79,9 +78,26 @@ export default function Editor() {
   const preview = useRef<HTMLCanvasElement>(null);
   const { active, versions } = doc;
   const current = versions[active];
-  const [page, setPage] = useState(0);
-  const pageCount = Math.ceil(versions.length / perPage);
-  const start = page * perPage;
+  const strip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = strip.current!;
+    function wheel(e: WheelEvent) {
+      if (e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY))
+        return;
+      e.preventDefault();
+      const unit =
+        e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientWidth : 1;
+      el.scrollLeft += e.deltaY * unit;
+    }
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  }, []);
+  useEffect(() => {
+    strip.current?.children[active]?.scrollIntoView({
+      inline: "nearest",
+      block: "nearest",
+    });
+  }, [active, panel]);
   const [width, height] = sizes[size];
   const [cpu, setCpu] = useState(false);
   const renderer = useRef<ReturnType<typeof createPreview>>(null);
@@ -270,36 +286,13 @@ export default function Editor() {
           }
         >
           <div className={row + " !mt-5"}>
-            <div className="flex items-center gap-1">
-              <h2 className={heading + " mr-2 hidden lg:block"}>Versions</h2>
-              <button
-                className={action + " px-1.5 text-lg"}
-                aria-label="Previous versions"
-                onClick={() => setPage((page + pageCount - 1) % pageCount)}
-              >
-                ←
-              </button>
-              <span
-                className="font-mono text-xs text-[var(--grey-1)]"
-                aria-live="polite"
-              >
-                {page + 1}/{pageCount}
-              </span>
-              <button
-                className={action + " px-1.5 text-lg"}
-                aria-label="Next versions"
-                onClick={() => setPage((page + 1) % pageCount)}
-              >
-                →
-              </button>
-            </div>
+            <h2 className={heading}>Versions</h2>
             <div className="flex gap-4">
               <button
                 className={action}
                 disabled={!history.length}
                 onClick={() => {
                   const previous = history[history.length - 1];
-                  setPage(Math.floor(previous.active / perPage));
                   setDoc(previous);
                   setHistory(history.slice(0, -1));
                 }}
@@ -330,11 +323,17 @@ export default function Editor() {
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-x-3 gap-y-5 lg:grid-cols-6">
-            {versions.slice(start, start + perPage).map((version) => {
+          <div
+            ref={strip}
+            role="region"
+            aria-label="Versions"
+            tabIndex={0}
+            className="-mx-1 flex gap-3 overflow-x-auto overscroll-x-contain scroll-px-1 p-1 [scrollbar-width:thin] [scrollbar-color:var(--line)_transparent]"
+          >
+            {versions.map((version) => {
               const i = version.i;
               return (
-                <div key={i} className="min-w-0">
+                <div key={i} className="w-[108px] shrink-0 lg:w-[116px]">
                   <button
                     aria-pressed={i === active}
                     className="block w-full rounded-md aria-pressed:outline aria-pressed:outline-1 aria-pressed:outline-offset-2"

@@ -146,7 +146,6 @@ export const palettes: string[][] = [
   ["Mulberry", "ffe6da e88aac a88bb2 653971 9a4867 27152e"],
   ["Lavender", "fff3ee ffbfb5 cdc9ed 887dc1 a593bb 4a466f"],
   ["Blue hour", "fff0df f5a788 8fa5cc 334693 596283 151e49"],
-  ["Electric", "ebf7ff b7fa7b 728bfd 263ad1 6251c2 100f51"],
   ["Aurora", "deffe8 85ffd2 6599b8 293974 266e66 10182f"],
   ["Ember", "ffdca0 ff6a33 926359 372e39 743b2a 140f16"],
   ["Graphite", "eeeae3 c6bcb1 9fa4a7 424751 626261 17191d"],
@@ -232,7 +231,7 @@ export function paint(
           y = 0.07 + Math.hypot(dx0 + 0.1, dy0 - 0.1) * 1.08;
           break;
         case 7:
-          y += 0.235 * Math.sin(7 * x + 0.45);
+          y -= (bend / 100) * 0.17 * Math.exp(-7 * (x - 0.66) ** 2);
           break;
         case 8: {
           const twist =

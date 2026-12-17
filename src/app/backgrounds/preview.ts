@@ -38,7 +38,7 @@ void main(){
   float x=q.x, y=q.y;
   vec2 offset=(q-.5)*ratio;
   if(shape==6) y=.07+length(offset+vec2(.1,-.1))*1.08;
-  if(shape==7) y+=.235*sin(7.*x+.45);
+  if(shape==7) y-=bend*.17*exp(-7.*(x-.66)*(x-.66));
   if(shape==8){
     float twist=(1.4+bend*3.6)*exp(-3.*dot(offset,offset));
     float a=cos(twist), b=sin(twist);
