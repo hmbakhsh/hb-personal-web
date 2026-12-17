@@ -104,7 +104,7 @@ export type Version = ReturnType<typeof preset>;
 const clamp = (x: number) => Math.max(0, Math.min(1, x)),
   smooth = (x: number) => ((x = clamp(x)), x * x * (3 - 2 * x));
 export function paint(
-  canvas: HTMLCanvasElement,
+  canvas: HTMLCanvasElement | OffscreenCanvas,
   w: number,
   h: number,
   s: Version,

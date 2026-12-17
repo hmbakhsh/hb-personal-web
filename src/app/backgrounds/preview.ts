@@ -75,7 +75,7 @@ void main(){
   pixel=vec4((col+n)/255.,1.);
 }`;
 
-export function createPreview(surface: HTMLCanvasElement) {
+export function createPreview(surface: HTMLCanvasElement | OffscreenCanvas) {
   const gl = surface.getContext("webgl2", {
     alpha: false,
     antialias: false,
@@ -103,12 +103,20 @@ export function createPreview(surface: HTMLCanvasElement) {
     return null;
   }
   gl.useProgram(program);
-  const uniform = (name: string) => gl.getUniformLocation(program, name);
+  const locations = new Map<string, WebGLUniformLocation | null>();
+  const uniform = (name: string) => {
+    if (!locations.has(name))
+      locations.set(name, gl.getUniformLocation(program, name));
+    return locations.get(name)!;
+  };
+  let palette: string[] | undefined;
   return (w: number, h: number, version: Version) => {
     if (gl.isContextLost()) return null;
     if (surface.width !== w || surface.height !== h) {
       surface.width = w;
       surface.height = h;
+      if (gl.drawingBufferWidth !== w || gl.drawingBufferHeight !== h)
+        return null;
       gl.viewport(0, 0, w, h);
     }
     const [angle, bend, soft, grain, spark, x, y] = version.v;
@@ -120,15 +128,18 @@ export function createPreview(surface: HTMLCanvasElement) {
     gl.uniform1f(uniform("grain"), grain);
     gl.uniform1f(uniform("spark"), spark / 100);
     gl.uniform1ui(uniform("seed"), version.seed);
-    gl.uniform3fv(
-      uniform("colors[0]"),
-      version.c.flatMap((hex) =>
-        hex
-          .slice(1)
-          .match(/../g)!
-          .map((v) => parseInt(v, 16)),
-      ),
-    );
+    if (palette !== version.c) {
+      palette = version.c;
+      gl.uniform3fv(
+        uniform("colors[0]"),
+        version.c.flatMap((hex) =>
+          hex
+            .slice(1)
+            .match(/../g)!
+            .map((v) => parseInt(v, 16)),
+        ),
+      );
+    }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { createQueue, type Queue } from "./render";
 import { createPreview } from "./preview";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
@@ -25,18 +26,40 @@ const heading =
 const row = "mt-10 mb-3 flex items-center justify-between";
 const random = (n: number) => Math.floor(Math.random() * n);
 
-function Thumbnail({ version }: { version: Version }) {
+function Thumbnail({ version, queue }: { version: Version; queue: Queue }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const timer = setTimeout(() => paint(ref.current!, 300, 169, version), 80);
-    return () => clearTimeout(timer);
-  }, [version]);
+    let stale = false;
+    const timer = setTimeout(async () => {
+      const image = await queue.run({
+        width: 300,
+        height: 169,
+        version,
+        png: false,
+      });
+      if (!stale && image && !(image instanceof Blob))
+        ref.current?.getContext("2d")?.drawImage(image, 0, 0);
+      if (image instanceof ImageBitmap) image.close();
+    }, 80);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [version, queue]);
   return (
-    <canvas aria-hidden ref={ref} className="aspect-video w-full rounded-md" />
+    <canvas
+      aria-hidden
+      width={300}
+      height={169}
+      ref={ref}
+      className="aspect-video w-full rounded-md"
+    />
   );
 }
 
 export default function Editor() {
+  const [queue] = useState(createQueue);
+  useEffect(() => queue.dispose, [queue]);
   const [doc, setDoc] = useState(() => ({
     active: 0,
     versions: presets.map((_, i) => preset(i)),
@@ -55,8 +78,8 @@ export default function Editor() {
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       const canvas = preview.current!;
-      const w = Math.min(1536, Math.round(1536 * width / height));
-      const h = Math.round(w * height / width);
+      const w = Math.min(1536, Math.round((1536 * width) / height));
+      const h = Math.round((w * height) / width);
       if (cpu) {
         paint(canvas, w, h, current);
         return;
@@ -81,10 +104,11 @@ export default function Editor() {
   function edit(patch: Partial<Version>, i = active, record = true) {
     if (record) remember();
     const version = { ...versions[i], ...patch };
-    version.name =
-      palettes.find(
-        ([, colors]) => colors === version.c.map((c) => c.slice(1)).join(" "),
-      )?.[0] ?? "Custom";
+    if (patch.c) {
+      const key = version.c.map((c) => c.slice(1)).join(" ");
+      version.name =
+        palettes.find(([, colors]) => colors === key)?.[0] ?? "Custom";
+    }
     setDoc({
       active: i,
       versions: versions.map((v, j) => (j === i ? version : v)),
@@ -113,13 +137,13 @@ export default function Editor() {
     setSaving(true);
     setError(false);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      const canvas = document.createElement("canvas");
-      paint(canvas, width, height, current);
-      const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve),
-      );
-      if (!blob) throw new Error();
+      const blob = await queue.run({
+        width,
+        height,
+        version: current,
+        png: true,
+      });
+      if (!(blob instanceof Blob)) throw new Error();
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
       link.download =
@@ -266,7 +290,7 @@ export default function Editor() {
                     }
                   }}
                 >
-                  <Thumbnail version={version} />
+                  <Thumbnail queue={queue} version={version} />
                 </button>
                 <select
                   className="mt-2 w-full truncate bg-[var(--bg)] py-1 text-[13px] text-[var(--grey-1)]"
