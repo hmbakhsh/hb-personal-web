@@ -1,5 +1,6 @@
 "use client";
 
+import { createPreview } from "./preview";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
   paint,
@@ -27,7 +28,8 @@ const random = (n: number) => Math.floor(Math.random() * n);
 function Thumbnail({ version }: { version: Version }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    paint(ref.current!, 300, 169, version);
+    const timer = setTimeout(() => paint(ref.current!, 300, 169, version), 80);
+    return () => clearTimeout(timer);
   }, [version]);
   return (
     <canvas aria-hidden ref={ref} className="aspect-video w-full rounded-md" />
@@ -49,20 +51,30 @@ export default function Editor() {
   const { active, versions } = doc;
   const current = versions[active];
   const [width, height] = sizes[size];
+  const [cpu, setCpu] = useState(false);
+  const renderer = useRef<ReturnType<typeof createPreview>>(null);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const canvas = preview.current!;
+      const w = Math.min(1536, Math.round(1536 * width / height));
+      const h = Math.round(w * height / width);
+      if (cpu) {
+        paint(canvas, w, h, current);
+        return;
+      }
+      renderer.current ??= createPreview(canvas);
+      if (!renderer.current) setCpu(true);
+      else renderer.current(w, h, current);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [current, width, height, cpu]);
+
   useEffect(() => {
     const canvas = preview.current!;
-    const draw = (w: number) =>
-      paint(canvas, w, Math.round((w * height) / width), current);
-    const frame = requestAnimationFrame(() => draw(480));
-    const timer = setTimeout(
-      () => draw(Math.min(1280, Math.round((1400 * width) / height))),
-      160,
-    );
-    return () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(timer);
-    };
-  }, [current, width, height]);
+    const fallback = () => setCpu(true);
+    canvas.addEventListener("webglcontextlost", fallback);
+    return () => canvas.removeEventListener("webglcontextlost", fallback);
+  }, []);
 
   function remember() {
     setHistory((h) => [...h.slice(-49), doc]);
@@ -85,8 +97,7 @@ export default function Editor() {
   }
   function move(e: PointerEvent<HTMLCanvasElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
-    const percent = (x: number) =>
-      Math.round(Math.max(0, Math.min(1, x)) * 100);
+    const percent = (x: number) => Math.max(0, Math.min(1, x)) * 100;
     edit(
       {
         v: [
@@ -137,6 +148,7 @@ export default function Editor() {
       <div className="contents lg:sticky lg:top-5 lg:block">
         <div className="sticky top-0 z-10 [@media(max-height:450px)]:static bg-[var(--bg)] py-2 lg:static lg:py-0">
           <canvas
+            key={cpu ? "cpu" : "gpu"}
             ref={preview}
             aria-label="Wallpaper preview"
             style={{
@@ -324,7 +336,7 @@ export default function Editor() {
                 className="min-w-0 flex-1 cursor-pointer accent-[var(--ink)]"
                 min={min}
                 max={max}
-                value={current.v[i]}
+                value={Math.round(current.v[i])}
                 onPointerDown={remember}
                 onKeyDown={(e) => {
                   if (!e.repeat && e.key !== "Tab") remember();
@@ -342,7 +354,7 @@ export default function Editor() {
                 }
               />
               <span className="w-12 text-right font-mono text-xs text-[var(--grey-1)]">
-                {current.v[i]}
+                {Math.round(current.v[i])}
                 {unit ?? "%"}
               </span>
             </label>
