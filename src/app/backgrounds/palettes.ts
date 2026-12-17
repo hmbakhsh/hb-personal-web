@@ -1,7 +1,7 @@
 import { presets } from "./gradient";
 
 type Palette = [name: string, colors: string];
-type Group = { name: string; swatch: string; items: Palette[] };
+type Group = { name: string; items: Palette[] };
 
 function fromPreset(name: string): Palette {
   const preset = presets.find(([label]) => label === name)!;
@@ -11,7 +11,6 @@ function fromPreset(name: string): Palette {
 export const paletteGroups: Group[] = [
   {
     name: "Teals",
-    swatch: "#419d99",
     items: [
       ["Sea glass", "fff4dc f3b69c a9d4c9 438884 86a68c 254c47"],
       fromPreset("Tide"),
@@ -23,7 +22,6 @@ export const paletteGroups: Group[] = [
   },
   {
     name: "Blues",
-    swatch: "#507fd9",
     items: [
       ["Glacier", "f9fff8 ffdac3 c2ebff 629ad0 88acbf 2a4a68"],
       fromPreset("Fjord"),
@@ -35,7 +33,6 @@ export const paletteGroups: Group[] = [
   },
   {
     name: "Purples",
-    swatch: "#9762c4",
     items: [
       ["Lavender", "fff3ee ffbfb5 cdc9ed 887dc1 a593bb 4a466f"],
       fromPreset("Iris"),
@@ -47,7 +44,6 @@ export const paletteGroups: Group[] = [
   },
   {
     name: "Pinks",
-    swatch: "#db79a3",
     items: [
       ["Petal", "fffbed ffa6a7 f4d6e6 d490af bba2b4 724357"],
       ["Rosewater", "fff3df f7a5ab eacbd5 ad708c c89285 633449"],
@@ -59,7 +55,6 @@ export const paletteGroups: Group[] = [
   },
   {
     name: "Reds",
-    swatch: "#c84844",
     items: [
       fromPreset("Satin"),
       ["Persimmon", "ffe4a0 ff6134 efab72 9b3c31 d44b24 49171d"],
@@ -71,7 +66,6 @@ export const paletteGroups: Group[] = [
   },
   {
     name: "Oranges",
-    swatch: "#ec9047",
     items: [
       ["Sorbet", "fffbea f8d554 ffc09e f47a46 e28e74 923d45"],
       ["Apricot", "fff0cc ff9470 f3bf94 d07659 cb8e65 753d3d"],
@@ -83,7 +77,6 @@ export const paletteGroups: Group[] = [
   },
   {
     name: "Yellows",
-    swatch: "#e0b73b",
     items: [
       ["Butter", "fffef0 fff185 f5e3ad d6ac4e cdb778 836138"],
       ["Lemon", "ffffeb d7fd80 ffee6a e7ae10 ada741 584712"],
@@ -95,7 +88,6 @@ export const paletteGroups: Group[] = [
   },
   {
     name: "Greens",
-    swatch: "#699755",
     items: [
       fromPreset("Orchard"),
       fromPreset("Canopy"),
@@ -107,7 +99,6 @@ export const paletteGroups: Group[] = [
   },
   {
     name: "Neutrals",
-    swatch: "#989692",
     items: [
       ["Chalk", "ffffff fff1da eae7df c1bbb1 c9c6c0 85827f"],
       ["Porcelain", "fffaf2 e7c6ae c8d4dc 697f9b b3aba5 354353"],

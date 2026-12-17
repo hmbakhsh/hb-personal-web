@@ -268,8 +268,8 @@ export default function Editor() {
           }
         >
           <div className={row + " !mt-3 lg:!mt-5"}>
-            <h2 className={heading}>Versions</h2>
-            <div className="flex gap-4">
+            <h2 className={heading + " hidden lg:block"}>Versions</h2>
+            <div className="ml-auto flex gap-4">
               <button
                 className={action}
                 disabled={!history.length}
@@ -351,16 +351,8 @@ export default function Editor() {
         className={`overflow-y-auto overscroll-contain px-2 ${panel === "Versions" ? "hidden lg:block" : ""}`}
       >
         <div className={panel === "Adjustments" ? "block" : "hidden lg:block"}>
-          <div className={row + " !mt-5 lg:!mt-0"}>
-            <h2 className={heading}>Adjustments</h2>
-            <button
-              className={action}
-              onClick={() => edit({ c: [...current.c.slice(1), current.c[0]] })}
-            >
-              Cycle colours ↻
-            </button>
-          </div>
-          <div className="mb-4 flex gap-1">
+          <h2 className={heading + " mb-3 hidden lg:block"}>Adjustments</h2>
+          <div className="mb-4 flex gap-1 pt-4 lg:pt-0">
             {current.c.map((color, i) => (
               <input
                 key={i}
@@ -428,46 +420,9 @@ export default function Editor() {
           ))}
         </div>
         <div className={panel === "Palettes" ? "block" : "hidden lg:block"}>
-          <div className={row + " !mt-5 lg:!mt-8"}>
-            <h2 className={heading}>Palettes</h2>
-            <button
-              className={action}
-              onClick={() => {
-                const options = palettes.filter(
-                  ([name]) => name !== current.name,
-                );
-                choose(options[random(options.length)][0]);
-              }}
-            >
-              Random palette ↗
-            </button>
-          </div>
-          <div className="sticky top-0 z-10 flex justify-between bg-[var(--bg)] py-2">
-            {paletteGroups.map((group) => (
-              <button
-                key={group.name}
-                title={group.name}
-                aria-label={"Jump to " + group.name}
-                onClick={() =>
-                  document
-                    .getElementById("family-" + group.name)
-                    ?.scrollIntoView({ block: "start" })
-                }
-                className="grid size-8 place-items-center rounded-full hover:bg-[var(--line)]"
-              >
-                <span
-                  style={{ background: group.swatch }}
-                  className="size-5 rounded-full"
-                />
-              </button>
-            ))}
-          </div>
+          <h2 className={heading + " mt-8 hidden lg:block"}>Palettes</h2>
           {paletteGroups.map((group) => (
-            <section
-              key={group.name}
-              id={"family-" + group.name}
-              className="scroll-mt-12 pt-4 pb-3"
-            >
+            <section key={group.name} className="pt-4 pb-3">
               <h3 className="mb-3 text-sm font-medium">{group.name}</h3>
               <div className="grid grid-cols-3 gap-x-3 gap-y-4">
                 {group.items.map(([name, colors]) => (
