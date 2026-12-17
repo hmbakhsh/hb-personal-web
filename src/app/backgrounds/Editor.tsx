@@ -9,15 +9,17 @@ import {
   useState,
   type PointerEvent,
 } from "react";
-import {
-  paint,
-  palettes,
-  presets,
-  preset,
-  specs,
-  type Version,
-} from "./gradient";
+import { paint, presets, preset, specs, type Version } from "./gradient";
 
+import { paletteGroups, palettes } from "./palettes";
+
+const paletteOptions = paletteGroups.map((group) => (
+  <optgroup key={group.name} label={group.name}>
+    {group.items.map(([name]) => (
+      <option key={name}>{name}</option>
+    ))}
+  </optgroup>
+));
 const panels = ["Versions", "Adjustments", "Palettes"] as const;
 const sizes = [
   [3840, 2160],
@@ -356,9 +358,7 @@ export default function Editor() {
                     <option disabled hidden>
                       Custom
                     </option>
-                    {palettes.map(([name]) => (
-                      <option key={name}>{name}</option>
-                    ))}
+                    {paletteOptions}
                   </select>
                 </div>
               );
@@ -464,46 +464,75 @@ export default function Editor() {
               Random palette ↗
             </button>
           </div>
-          <div className="grid grid-cols-3 gap-x-3 gap-y-4">
-            {palettes.map(([name, colors]) => (
+          <div className="sticky top-0 z-10 flex justify-between bg-[var(--bg)] py-2">
+            {paletteGroups.map((group) => (
               <button
-                key={name}
-                onClick={() => choose(name)}
-                aria-pressed={current.name === name}
-                className="group text-left text-xs text-[var(--grey-1)] hover:text-[var(--ink)] aria-pressed:font-medium aria-pressed:text-[var(--ink)]"
+                key={group.name}
+                title={group.name}
+                aria-label={"Jump to " + group.name}
+                onClick={() =>
+                  document
+                    .getElementById("family-" + group.name)
+                    ?.scrollIntoView({ block: "start" })
+                }
+                className="grid size-8 place-items-center rounded-full hover:bg-[var(--line)]"
               >
-                <span className="mb-1.5 flex h-6 overflow-hidden rounded outline-offset-2 group-aria-pressed:outline group-aria-pressed:outline-2">
-                  {colors.split(" ").map((c, i) => (
-                    <i
-                      key={i}
-                      className="flex-1"
-                      style={{ background: "#" + c }}
-                    />
-                  ))}
-                </span>
-                <span className="flex items-center justify-between">
-                  {name}
-                  {current.name === name && (
-                    <svg
-                      aria-hidden="true"
-                      width="13"
-                      height="13"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                    >
-                      <path
-                        d="M2.5 8.5 6 12l7.5-8"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  )}
-                </span>
+                <span
+                  style={{ background: group.swatch }}
+                  className="size-5 rounded-full"
+                />
               </button>
             ))}
           </div>
+          {paletteGroups.map((group) => (
+            <section
+              key={group.name}
+              id={"family-" + group.name}
+              className="scroll-mt-12 pt-4 pb-3"
+            >
+              <h3 className="mb-3 text-sm font-medium">{group.name}</h3>
+              <div className="grid grid-cols-3 gap-x-3 gap-y-4">
+                {group.items.map(([name, colors]) => (
+                  <button
+                    key={name}
+                    onClick={() => choose(name)}
+                    aria-pressed={current.name === name}
+                    className="group text-left text-xs text-[var(--grey-1)] hover:text-[var(--ink)] aria-pressed:font-medium aria-pressed:text-[var(--ink)]"
+                  >
+                    <span className="mb-1.5 flex h-6 overflow-hidden rounded outline-offset-2 group-aria-pressed:outline group-aria-pressed:outline-2">
+                      {colors.split(" ").map((c, i) => (
+                        <i
+                          key={i}
+                          className="flex-1"
+                          style={{ background: "#" + c }}
+                        />
+                      ))}
+                    </span>
+                    <span className="flex items-center justify-between">
+                      {name}
+                      {current.name === name && (
+                        <svg
+                          aria-hidden="true"
+                          width="13"
+                          height="13"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                        >
+                          <path
+                            d="M2.5 8.5 6 12l7.5-8"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      )}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
       </div>
     </div>

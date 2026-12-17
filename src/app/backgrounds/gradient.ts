@@ -132,26 +132,6 @@ export const presets: [string, string, ...number[]][] = [
     38,
   ],
 ];
-export const palettes: string[][] = [
-  ["Sea glass", "fff4dc f3b69c a9d4c9 438884 86a68c 254c47"],
-  ["Rock pool", "eaf4ed f7cc93 83c7c6 086784 467475 092844"],
-  ["Salt marsh", "f8ebcd e99879 bcbeb1 58797d 858756 344432"],
-  ["Lichen", "f6f3cc d1e390 b4bfa1 617963 96833e 29382c"],
-  ["Olive oil", "fff2bc f7be56 d3c890 887b38 798348 3b431c"],
-  ["Porcelain", "fffaf2 e7c6ae c8d4dc 697f9b b3aba5 354353"],
-  ["Rosewater", "fff3df f7a5ab eacbd5 ad708c c89285 633449"],
-  ["Apricot", "fff0cc ff9470 f3bf94 d07659 cb8e65 753d3d"],
-  ["Persimmon", "ffe4a0 ff6134 efab72 9b3c31 d44b24 49171d"],
-  ["Claret", "ffe2c6 fc9781 b06c77 611e39 852d33 260e20"],
-  ["Mulberry", "ffe6da e88aac a88bb2 653971 9a4867 27152e"],
-  ["Lavender", "fff3ee ffbfb5 cdc9ed 887dc1 a593bb 4a466f"],
-  ["Blue hour", "fff0df f5a788 8fa5cc 334693 596283 151e49"],
-  ["Aurora", "deffe8 85ffd2 6599b8 293974 266e66 10182f"],
-  ["Ember", "ffdca0 ff6a33 926359 372e39 743b2a 140f16"],
-  ["Graphite", "eeeae3 c6bcb1 9fa4a7 424751 626261 17191d"],
-  ["Moonlight", "dce8ef 9ab6da 536582 142038 323d54 060c19"],
-  ...presets.map(([name, c]) => [name, c]),
-];
 export const specs: [string, number, number, string?][] = [
   ["Angle", -180, 180, "°"],
   ["Bend", 0, 100],
