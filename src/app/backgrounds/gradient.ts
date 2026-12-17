@@ -65,6 +65,72 @@ export const presets: [string, string, ...number[]][] = [
     69,
     32,
   ],
+  [
+    "Halo",
+    "fff2c9 f5a478 e8b8a9 a65574 8d515d 311a39",
+    -14,
+    28,
+    50,
+    36,
+    48,
+    25,
+    35,
+  ],
+  [
+    "Tide",
+    "e6f9ec a3e7d1 83c4c8 17648a 447e83 082d46",
+    9,
+    51,
+    44,
+    38,
+    66,
+    68,
+    35,
+  ],
+  [
+    "Vortex",
+    "fff2de ee98c8 a39ddf 443984 8558a0 231842",
+    24,
+    73,
+    47,
+    36,
+    54,
+    36,
+    62,
+  ],
+  [
+    "Canopy",
+    "fff3c6 f7c076 b9cf99 588359 869748 163b2b",
+    -9,
+    38,
+    45,
+    41,
+    55,
+    67,
+    30,
+  ],
+  [
+    "Prism",
+    "f6edff 98b9fb 939adf 3d50a2 6861a7 131b52",
+    39,
+    24,
+    35,
+    34,
+    51,
+    45,
+    26,
+  ],
+  [
+    "Satin",
+    "fff3e2 ff9975 e28d72 922e43 c05749 401228",
+    63,
+    43,
+    54,
+    42,
+    49,
+    30,
+    38,
+  ],
 ];
 export const palettes: string[][] = [
   ["Sea glass", "fff4dc f3b69c a9d4c9 438884 86a68c 254c47"],
@@ -155,9 +221,36 @@ export function paint(
   for (let j = 0, p = 0; j < h; j++) {
     const Y = j / h - 0.5;
     for (let i = 0; i < w; i++) {
-      const X = i / w - 0.5,
-        x = 0.5 + X * co - (Y * si) / aspect,
+      const X = i / w - 0.5;
+      let x = 0.5 + X * co - (Y * si) / aspect,
         y = 0.5 + Y * co + X * si * aspect;
+      // Keep these coordinate transforms in sync with the GPU renderer.
+      const dx0 = (x - 0.5) * aspect,
+        dy0 = y - 0.5;
+      switch (s.i) {
+        case 6:
+          y = 0.07 + Math.hypot(dx0 + 0.1, dy0 - 0.1) * 1.08;
+          break;
+        case 7:
+          y += 0.235 * Math.sin(7 * x + 0.45);
+          break;
+        case 8: {
+          const twist =
+            (1.4 + bend * 0.036) * Math.exp(-3 * (dx0 * dx0 + dy0 * dy0));
+          x = 0.5 + (dx0 * Math.cos(twist) - dy0 * Math.sin(twist)) / aspect;
+          y = 0.5 + dx0 * Math.sin(twist) + dy0 * Math.cos(twist);
+          break;
+        }
+        case 9:
+          y += 0.22 - 1.15 * (x - 0.5) ** 2 * aspect;
+          break;
+        case 10:
+          y = 0.16 + Math.abs(dy0) * 1.48;
+          break;
+        case 11:
+          y = 0.5 + 0.38 * Math.sin(10 * dy0 + 2.6 * x) + 0.18 * dy0;
+          break;
+      }
       const u = x + (0.08 * Math.sin(6 * y + 2 * x) * bend) / 100;
       const v =
         y +

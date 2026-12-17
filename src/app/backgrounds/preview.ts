@@ -9,6 +9,7 @@ uniform vec2 size, light;
 uniform vec3 colors[6];
 uniform float angle, bend, blur, grain, spark;
 uniform uint seed;
+uniform int shape;
 out vec4 pixel;
 
 float hash(uint x) {
@@ -35,6 +36,19 @@ void main(){
   float c=cos(angle), s=sin(angle);
   vec2 q = .5+mat2(c,s,-s,c)*((uv-.5)*ratio)/ratio;
   float x=q.x, y=q.y;
+  vec2 offset=(q-.5)*ratio;
+  if(shape==6) y=.07+length(offset+vec2(.1,-.1))*1.08;
+  if(shape==7) y+=.235*sin(7.*x+.45);
+  if(shape==8){
+    float twist=(1.4+bend*3.6)*exp(-3.*dot(offset,offset));
+    float a=cos(twist), b=sin(twist);
+    vec2 spun=.5+mat2(a,b,-b,a)*offset/ratio;
+    x=spun.x;
+    y=spun.y;
+  }
+  if(shape==9) y+=.22-1.15*(x-.5)*(x-.5)*aspect;
+  if(shape==10) y=.16+abs(offset.y)*1.48;
+  if(shape==11) y=.5+.38*sin(10.*offset.y+2.6*x)+.18*offset.y;
   float u=x+.08*sin(6.*y+2.*x)*bend;
   float v=y+bend*(.13*cos(5.*x+1.2*y)+.055*sin(8.*y+4.*x))+.038*x;
   vec3 cream=colors[0], rose=colors[1], mist=colors[2], sea=colors[3], moss=colors[4], pine=colors[5];
@@ -127,6 +141,7 @@ export function createPreview(surface: HTMLCanvasElement | OffscreenCanvas) {
     gl.uniform1f(uniform("blur"), 0.35 + soft * 0.014);
     gl.uniform1f(uniform("grain"), grain);
     gl.uniform1f(uniform("spark"), spark / 100);
+    gl.uniform1i(uniform("shape"), version.i);
     gl.uniform1ui(uniform("seed"), version.seed);
     if (palette !== version.c) {
       palette = version.c;
