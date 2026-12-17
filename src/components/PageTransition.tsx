@@ -10,6 +10,7 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
+  useState,
   type ComponentProps,
   type MouseEvent,
   type ReactNode,
@@ -17,6 +18,8 @@ import {
 import { createShader, type ShaderController } from "glimm";
 import { domToCanvas } from "modern-screenshot";
 import { createWaterShader, type WaterShader } from "@/lib/waterShader";
+
+const skipTransition = (path: string) => path === "/backgrounds";
 
 const MAX_DPR = 2;
 const SWEEP_MS = 1050;
@@ -121,6 +124,7 @@ const TransitionContext = createContext<Transition | null>(null);
 export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const [skipIntro] = useState(() => skipTransition(pathname));
   const overlayRef = useRef<HTMLDivElement>(null);
   const waterCanvasRef = useRef<HTMLCanvasElement>(null);
   const bandCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -151,7 +155,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const prepare = useCallback(() => {
-    if (busy.current || prefersReducedMotion()) return;
+    if (busy.current || skipTransition(currentPath.current) || prefersReducedMotion()) return;
     currentShot().catch((error) => console.error("page snapshot failed", error));
   }, [currentShot]);
 
@@ -233,6 +237,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (introStarted.current) return;
     introStarted.current = true;
+    if (skipTransition(currentPath.current)) return;
 
     const cover = introCoverRef.current;
     const overlay = overlayRef.current;
@@ -297,7 +302,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       const history = visited.current;
       history.paths = [...history.paths.slice(0, history.cursor + 1), href];
       history.cursor += 1;
-      if (prefersReducedMotion()) {
+      if (skipTransition(currentPath.current) || skipTransition(href) || prefersReducedMotion()) {
         router.push(href);
         return;
       }
@@ -322,7 +327,6 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     const onPopState = (event: PopStateEvent) => {
       const path = window.location.pathname;
       if (releasing || busy.current || path === currentPath.current) return;
-      event.stopImmediatePropagation();
 
       const history = visited.current;
       const isForward =
@@ -335,6 +339,8 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
         history.cursor -= 1;
       }
 
+      if (skipTransition(path) || skipTransition(currentPath.current)) return;
+      event.stopImmediatePropagation();
       sweep({
         downward: !isForward,
         restoreScrollTo: scrollByPath.current.get(path) ?? 0,
@@ -372,13 +378,13 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
         <canvas ref={waterCanvasRef} className="absolute inset-0 h-full w-full" />
         <canvas ref={bandCanvasRef} className="absolute inset-0 h-full w-full" />
       </div>
-      <div
+      {!skipIntro && <div
         ref={introCoverRef}
         {...{ [OVERLAY_ATTRIBUTE]: "" }}
         aria-hidden
         className="intro-cover"
         style={{ animationDelay: `${INTRO_DEADLINE_MS}ms` }}
-      />
+      />}
     </TransitionContext.Provider>
   );
 }

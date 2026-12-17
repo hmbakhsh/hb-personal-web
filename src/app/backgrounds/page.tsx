@@ -8,27 +8,29 @@ export const metadata = {
 
 export default function Backgrounds() {
   return (
-    <main className="mx-auto max-w-[36rem] px-6 pb-24 pt-24 sm:pt-32">
-      <header className="reveal">
+    <main className="mx-auto max-w-[36rem] px-5 pb-10 pt-6 sm:px-6 lg:max-w-[73rem] lg:pt-10">
+      <header className="flex items-center gap-3">
         <div
           aria-hidden
-          className="size-14 rounded-[14px] shadow-sm"
+          className="size-10 shrink-0 rounded-[10px] shadow-sm"
           style={{
             background:
               "radial-gradient(ellipse at 15% 15%, #fff0cf, #eda98c 18%, transparent 52%),linear-gradient(165deg,#7cadaf,#4e7045 46%,#c2cfbf 58%,#175962 85%,#093219)",
           }}
         />
-        <h1 className="mt-5 text-[18px] font-semibold tracking-tight">
-          Backgrounds
-        </h1>
-        <p className="mt-0.5 text-[17px] leading-relaxed text-[var(--grey-1)]">
-          Make a gradient wallpaper. Drag to move the light.
-        </p>
+        <div>
+          <h1 className="text-[18px] font-semibold tracking-tight">
+            Backgrounds
+          </h1>
+          <p className="text-sm text-[var(--grey-1)]">
+            Tap or drag to move the light.
+          </p>
+        </div>
       </header>
-      <div className="reveal mt-12" style={{ animationDelay: "0.08s" }}>
+      <div className="mt-5 lg:mt-8">
         <Editor />
       </div>
-      <footer className="mt-16">
+      <footer className="mt-8">
         <PageLink
           href="/"
           className="font-mono text-sm text-[var(--grey-1)] transition-colors hover:text-[var(--ink)]"

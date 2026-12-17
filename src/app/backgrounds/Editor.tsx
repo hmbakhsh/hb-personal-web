@@ -10,6 +10,7 @@ import {
   type Version,
 } from "./gradient";
 
+const panels = ["Versions", "Adjustments", "Palettes"] as const;
 const sizes = [
   [3840, 2160],
   [4096, 2650],
@@ -39,9 +40,11 @@ export default function Editor() {
     versions: presets.map((_, i) => preset(i)),
   }));
   const [history, setHistory] = useState<(typeof doc)[]>([]);
+  const [panel, setPanel] = useState<(typeof panels)[number]>("Versions");
   const [size, setSize] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
+  const editorRef = useRef<HTMLDivElement>(null);
   const preview = useRef<HTMLCanvasElement>(null);
   const { active, versions } = doc;
   const current = versions[active];
@@ -127,207 +130,262 @@ export default function Editor() {
     }
   }
   return (
-    <>
-      <div className="sticky top-0 z-10 bg-[var(--bg)] py-3">
-        <canvas
-          ref={preview}
-          aria-label="Wallpaper preview"
-          style={{
-            aspectRatio: width / height,
-            maxWidth: (width / height) * 38 + "svh",
-          }}
-          className="mx-auto w-full cursor-grab touch-none rounded-xl active:cursor-grabbing"
-          onPointerDown={(e) => {
-            remember();
-            e.currentTarget.setPointerCapture(e.pointerId);
-            move(e);
-          }}
-          onPointerMove={(e) => {
-            if (e.currentTarget.hasPointerCapture(e.pointerId)) move(e);
-          }}
-        />
-        <div className="mt-3 flex items-center justify-between gap-1">
-          <select
-            aria-label="PNG size"
-            className={action + " min-w-0 bg-[var(--bg)]"}
-            value={size}
-            onChange={(e) => setSize(+e.target.value)}
-          >
-            {sizes.map(([w, h], i) => (
-              <option key={i} value={i}>
-                {w} × {h}
-                {i === 0 ? " · 4K" : ""}
-              </option>
-            ))}
-          </select>
-          <button
-            className="rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-medium text-[var(--bg)] hover:opacity-80"
-            disabled={saving}
-            onClick={download}
-          >
-            {saving ? "Rendering…" : "Export PNG ↓"}
-          </button>
-        </div>
-        {error && <p role="alert">Export failed. Try another size.</p>}
-      </div>
-      <div className={row + " !mt-6"}>
-        <h2 className={heading}>Versions</h2>
-        <div className="flex gap-4">
-          <button
-            className={action}
-            disabled={!history.length}
-            onClick={() => {
-              setDoc(history[history.length - 1]);
-              setHistory(history.slice(0, -1));
+    <div
+      ref={editorRef}
+      className="lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-12"
+    >
+      <div className="contents lg:sticky lg:top-5 lg:block">
+        <div className="sticky top-0 z-10 [@media(max-height:450px)]:static bg-[var(--bg)] py-2 lg:static lg:py-0">
+          <canvas
+            ref={preview}
+            aria-label="Wallpaper preview"
+            style={{
+              aspectRatio: width / height,
+              maxWidth: "calc(" + width / height + " * var(--preview-height))",
             }}
-          >
-            Undo
-          </button>
-          <button className={action} onClick={() => edit(preset(active))}>
-            Reset
-          </button>
-          <button
-            className={action}
-            onClick={() =>
-              edit({
-                v: [
-                  random(181) - 90,
-                  15 + random(86),
-                  20 + random(65),
-                  current.v[3],
-                  current.v[4],
-                  10 + random(81),
-                  10 + random(81),
-                ],
-                seed: random(65536),
-              })
-            }
-          >
-            Shuffle
-          </button>
-        </div>
-      </div>
-      <div className="grid grid-cols-3 gap-x-3 gap-y-5">
-        {versions.map((version, i) => (
-          <div key={i} className="min-w-0">
-            <button
-              aria-pressed={i === active}
-              className="block w-full rounded-md aria-pressed:outline aria-pressed:outline-1 aria-pressed:outline-offset-2"
-              aria-label={presets[i][0]}
-              onClick={() => {
-                if (i !== active) {
-                  remember();
-                  setDoc({ ...doc, active: i });
-                }
-              }}
-            >
-              <Thumbnail version={version} />
-            </button>
+            className="mx-auto w-full [--preview-height:29svh] lg:[--preview-height:clamp(160px,100svh-275px,48svh)] cursor-grab touch-pan-y touch-pinch-zoom rounded-xl active:cursor-grabbing"
+            onPointerDown={(e) => {
+              if (e.pointerType === "touch") return;
+              remember();
+              e.currentTarget.setPointerCapture(e.pointerId);
+              move(e);
+            }}
+            onPointerMove={(e) => {
+              if (
+                e.pointerType !== "touch" &&
+                e.currentTarget.hasPointerCapture(e.pointerId)
+              )
+                move(e);
+            }}
+            onPointerUp={(e) => {
+              if (e.pointerType === "touch") {
+                remember();
+                move(e);
+              }
+            }}
+          />
+          <div className="mt-3 flex items-center justify-between gap-1">
             <select
-              className="mt-2 w-full truncate bg-[var(--bg)] py-1 text-[13px] text-[var(--grey-1)]"
-              aria-label={presets[i][0] + " palette"}
-              value={version.name}
-              onChange={(e) => choose(e.target.value, i)}
+              aria-label="PNG size"
+              className={action + " min-w-0 bg-[var(--bg)]"}
+              value={size}
+              onChange={(e) => setSize(+e.target.value)}
             >
-              <option disabled hidden>
-                Custom
-              </option>
-              {palettes.map(([name]) => (
-                <option key={name}>{name}</option>
+              {sizes.map(([w, h], i) => (
+                <option key={i} value={i}>
+                  {w} × {h}
+                  {i === 0 ? " · 4K" : ""}
+                </option>
               ))}
             </select>
+            <button
+              className="rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-medium text-[var(--bg)] hover:opacity-80"
+              disabled={saving}
+              onClick={download}
+            >
+              {saving ? "Rendering…" : "Export PNG ↓"}
+            </button>
           </div>
-        ))}
+          {error && <p role="alert">Export failed. Try another size.</p>}
+          <div className="mt-1 flex justify-between border-b border-[var(--line)] lg:hidden">
+            {panels.map((name) => (
+              <button
+                key={name}
+                aria-pressed={panel === name}
+                className="border-b-2 border-transparent py-3 text-sm text-[var(--grey-1)] aria-pressed:border-[var(--ink)] aria-pressed:text-[var(--ink)]"
+                onClick={() => {
+                  setPanel(name);
+                  const editor = editorRef.current;
+                  if (editor && editor.getBoundingClientRect().top < 0)
+                    editor.scrollIntoView();
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className={panel === "Versions" ? "block" : "hidden lg:block"}>
+          <div className={row + " !mt-5"}>
+            <h2 className={heading}>Versions</h2>
+            <div className="flex gap-4">
+              <button
+                className={action}
+                disabled={!history.length}
+                onClick={() => {
+                  setDoc(history[history.length - 1]);
+                  setHistory(history.slice(0, -1));
+                }}
+              >
+                Undo
+              </button>
+              <button className={action} onClick={() => edit(preset(active))}>
+                Reset
+              </button>
+              <button
+                className={action}
+                onClick={() =>
+                  edit({
+                    v: [
+                      random(181) - 90,
+                      15 + random(86),
+                      20 + random(65),
+                      current.v[3],
+                      current.v[4],
+                      10 + random(81),
+                      10 + random(81),
+                    ],
+                    seed: random(65536),
+                  })
+                }
+              >
+                Shuffle
+              </button>
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-x-3 gap-y-5 lg:grid-cols-6">
+            {versions.map((version, i) => (
+              <div key={i} className="min-w-0">
+                <button
+                  aria-pressed={i === active}
+                  className="block w-full rounded-md aria-pressed:outline aria-pressed:outline-1 aria-pressed:outline-offset-2"
+                  aria-label={presets[i][0]}
+                  onClick={() => {
+                    if (i !== active) {
+                      remember();
+                      setDoc({ ...doc, active: i });
+                    }
+                  }}
+                >
+                  <Thumbnail version={version} />
+                </button>
+                <select
+                  className="mt-2 w-full truncate bg-[var(--bg)] py-1 text-[13px] text-[var(--grey-1)]"
+                  aria-label={presets[i][0] + " palette"}
+                  value={version.name}
+                  onChange={(e) => choose(e.target.value, i)}
+                >
+                  <option disabled hidden>
+                    Custom
+                  </option>
+                  {palettes.map(([name]) => (
+                    <option key={name}>{name}</option>
+                  ))}
+                </select>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
-      <div className={row}>
-        <h2 className={heading}>Adjustments</h2>
-        <button
-          className={action}
-          onClick={() => edit({ c: [...current.c.slice(1), current.c[0]] })}
-        >
-          Cycle colours ↻
-        </button>
+      <div>
+        <div className={panel === "Adjustments" ? "block" : "hidden lg:block"}>
+          <div className={row + " !mt-5 lg:!mt-0"}>
+            <h2 className={heading}>Adjustments</h2>
+            <button
+              className={action}
+              onClick={() => edit({ c: [...current.c.slice(1), current.c[0]] })}
+            >
+              Cycle colours ↻
+            </button>
+          </div>
+          <div className="mb-4 flex gap-1">
+            {current.c.map((color, i) => (
+              <input
+                key={i}
+                aria-label={
+                  ["Highlight", "Bloom", "Mist", "Water", "Earth", "Shadow"][i]
+                }
+                type="color"
+                className="h-9 min-w-0 flex-1 cursor-pointer bg-transparent [&::-webkit-color-swatch]:rounded [&::-webkit-color-swatch]:border-0"
+                value={color}
+                onClick={remember}
+                onChange={(e) =>
+                  edit(
+                    {
+                      c: current.c.map((c, j) =>
+                        i === j ? e.target.value : c,
+                      ),
+                    },
+                    active,
+                    false,
+                  )
+                }
+              />
+            ))}
+          </div>
+          {specs.map(([label, min, max, unit], i) => (
+            <label
+              className="flex items-center gap-3 border-t border-[var(--line)] py-3 text-sm"
+              key={label}
+            >
+              <span className="w-20">{label}</span>
+              <input
+                type="range"
+                className="min-w-0 flex-1 cursor-pointer accent-[var(--ink)]"
+                min={min}
+                max={max}
+                value={current.v[i]}
+                onPointerDown={remember}
+                onKeyDown={(e) => {
+                  if (!e.repeat && e.key !== "Tab") remember();
+                }}
+                onChange={(e) =>
+                  edit(
+                    {
+                      v: current.v.map((v, j) =>
+                        i === j ? +e.target.value : v,
+                      ),
+                    },
+                    active,
+                    false,
+                  )
+                }
+              />
+              <span className="w-12 text-right font-mono text-xs text-[var(--grey-1)]">
+                {current.v[i]}
+                {unit ?? "%"}
+              </span>
+            </label>
+          ))}
+        </div>
+        <div className={panel === "Palettes" ? "block" : "hidden lg:block"}>
+          <div className={row + " !mt-5 lg:!mt-8"}>
+            <h2 className={heading}>Palettes</h2>
+            <button
+              className={action}
+              onClick={() => {
+                const options = palettes.filter(
+                  ([name]) => name !== current.name,
+                );
+                choose(options[random(options.length)][0]);
+              }}
+            >
+              Random palette ↗
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-x-3 gap-y-4">
+            {palettes.map(([name, colors]) => (
+              <button
+                key={name}
+                onClick={() => choose(name)}
+                aria-pressed={current.name === name}
+                className="text-left text-xs text-[var(--grey-1)] hover:text-[var(--ink)] aria-pressed:text-[var(--ink)] aria-pressed:[&>span]:outline"
+              >
+                <span className="mb-1.5 flex h-6 overflow-hidden rounded outline-1 outline-offset-2">
+                  {colors.split(" ").map((c, i) => (
+                    <i
+                      key={i}
+                      className="flex-1"
+                      style={{ background: "#" + c }}
+                    />
+                  ))}
+                </span>
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
-      <div className="mb-4 flex gap-1">
-        {current.c.map((color, i) => (
-          <input
-            key={i}
-            aria-label={
-              ["Highlight", "Bloom", "Mist", "Water", "Earth", "Shadow"][i]
-            }
-            type="color"
-            className="h-9 min-w-0 flex-1 cursor-pointer bg-transparent [&::-webkit-color-swatch]:rounded [&::-webkit-color-swatch]:border-0"
-            value={color}
-            onClick={remember}
-            onChange={(e) =>
-              edit(
-                { c: current.c.map((c, j) => (i === j ? e.target.value : c)) },
-                active,
-                false,
-              )
-            }
-          />
-        ))}
-      </div>
-      {specs.map(([label, min, max, unit], i) => (
-        <label
-          className="flex items-center gap-3 border-t border-[var(--line)] py-3 text-sm"
-          key={label}
-        >
-          <span className="w-20">{label}</span>
-          <input
-            type="range"
-            className="min-w-0 flex-1 cursor-pointer accent-[var(--ink)]"
-            min={min}
-            max={max}
-            value={current.v[i]}
-            onPointerDown={remember}
-            onKeyDown={(e) => {
-              if (!e.repeat && e.key !== "Tab") remember();
-            }}
-            onChange={(e) =>
-              edit(
-                { v: current.v.map((v, j) => (i === j ? +e.target.value : v)) },
-                active,
-                false,
-              )
-            }
-          />
-          <span className="w-12 text-right font-mono text-xs text-[var(--grey-1)]">
-            {current.v[i]}
-            {unit ?? "%"}
-          </span>
-        </label>
-      ))}
-      <div className={row}>
-        <h2 className={heading}>Palettes</h2>
-        <button
-          className={action}
-          onClick={() => {
-            const options = palettes.filter(([name]) => name !== current.name);
-            choose(options[random(options.length)][0]);
-          }}
-        >
-          Random palette ↗
-        </button>
-      </div>
-      <div className="grid grid-cols-3 gap-x-3 gap-y-4">
-        {palettes.map(([name, colors]) => (
-          <button
-            key={name}
-            onClick={() => choose(name)}
-            aria-pressed={current.name === name}
-            className="text-left text-xs text-[var(--grey-1)] hover:text-[var(--ink)] aria-pressed:text-[var(--ink)] aria-pressed:[&>span]:outline"
-          >
-            <span className="mb-1.5 flex h-6 overflow-hidden rounded outline-1 outline-offset-2">
-              {colors.split(" ").map((c, i) => (
-                <i key={i} className="flex-1" style={{ background: "#" + c }} />
-              ))}
-            </span>
-            {name}
-          </button>
-        ))}
-      </div>
-    </>
+    </div>
   );
 }
