@@ -381,9 +381,9 @@ export default function Editor() {
                 key={name}
                 onClick={() => choose(name)}
                 aria-pressed={current.name === name}
-                className="text-left text-xs text-[var(--grey-1)] hover:text-[var(--ink)] aria-pressed:text-[var(--ink)] aria-pressed:[&>span]:outline"
+                className="group text-left text-xs text-[var(--grey-1)] hover:text-[var(--ink)] aria-pressed:font-medium aria-pressed:text-[var(--ink)]"
               >
-                <span className="mb-1.5 flex h-6 overflow-hidden rounded outline-1 outline-offset-2">
+                <span className="mb-1.5 flex h-6 overflow-hidden rounded outline-offset-2 group-aria-pressed:outline group-aria-pressed:outline-2">
                   {colors.split(" ").map((c, i) => (
                     <i
                       key={i}
@@ -392,7 +392,26 @@ export default function Editor() {
                     />
                   ))}
                 </span>
-                {name}
+                <span className="flex items-center justify-between">
+                  {name}
+                  {current.name === name && (
+                    <svg
+                      aria-hidden="true"
+                      width="13"
+                      height="13"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                    >
+                      <path
+                        d="M2.5 8.5 6 12l7.5-8"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                </span>
               </button>
             ))}
           </div>
