@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function Backgrounds() {
   return (
-    <main className="mx-auto max-w-[36rem] px-5 pb-10 pt-6 sm:px-6 lg:max-w-[73rem] lg:pt-10">
+    <main className="mx-auto flex h-dvh max-w-[36rem] flex-col overflow-clip px-5 py-[min(3dvh,24px)] sm:px-6 lg:max-w-[73rem]">
       <header className="flex items-center gap-3">
         <div
           aria-hidden
@@ -22,22 +22,20 @@ export default function Backgrounds() {
           <h1 className="text-[18px] font-semibold tracking-tight">
             Backgrounds
           </h1>
-          <p className="text-sm text-[var(--grey-1)]">
+          <p className="text-sm max-[360px]:text-xs text-[var(--grey-1)]">
             Tap or drag to move the light.
           </p>
         </div>
-      </header>
-      <div className="mt-5 lg:mt-8">
-        <Editor />
-      </div>
-      <footer className="mt-8">
         <PageLink
           href="/"
-          className="font-mono text-sm text-[var(--grey-1)] transition-colors hover:text-[var(--ink)]"
+          className="ml-auto shrink-0 font-mono text-xs text-[var(--grey-1)] transition-colors hover:text-[var(--ink)]"
         >
           <span className="text-[12px] text-[var(--grey-2)]">↗ </span>hbak.co
         </PageLink>
-      </footer>
+      </header>
+      <div className="mt-[min(3dvh,24px)] min-h-0 flex-1">
+        <Editor />
+      </div>
     </main>
   );
 }

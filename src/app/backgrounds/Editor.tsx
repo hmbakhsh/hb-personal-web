@@ -46,7 +46,6 @@ export default function Editor() {
   const [size, setSize] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
-  const editorRef = useRef<HTMLDivElement>(null);
   const preview = useRef<HTMLCanvasElement>(null);
   const { active, versions } = doc;
   const current = versions[active];
@@ -141,12 +140,9 @@ export default function Editor() {
     }
   }
   return (
-    <div
-      ref={editorRef}
-      className="lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-12"
-    >
-      <div className="contents lg:sticky lg:top-5 lg:block">
-        <div className="sticky top-0 z-10 [@media(max-height:450px)]:static bg-[var(--bg)] py-2 lg:static lg:py-0">
+    <div className="grid h-full grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-1 lg:gap-10">
+      <div className="contents lg:block lg:[container-type:size]">
+        <div>
           <canvas
             key={cpu ? "cpu" : "gpu"}
             ref={preview}
@@ -155,7 +151,7 @@ export default function Editor() {
               aspectRatio: width / height,
               maxWidth: "calc(" + width / height + " * var(--preview-height))",
             }}
-            className="mx-auto w-full [--preview-height:29svh] lg:[--preview-height:clamp(160px,100svh-275px,48svh)] cursor-grab touch-pan-y touch-pinch-zoom rounded-xl active:cursor-grabbing"
+            className="mx-auto w-full [--preview-height:29svh] lg:[--preview-height:min(48svh,calc(100cqh-215px))] cursor-grab touch-pan-y touch-pinch-zoom rounded-xl active:cursor-grabbing"
             onPointerDown={(e) => {
               if (e.pointerType === "touch") return;
               remember();
@@ -205,19 +201,20 @@ export default function Editor() {
                 key={name}
                 aria-pressed={panel === name}
                 className="border-b-2 border-transparent py-3 text-sm text-[var(--grey-1)] aria-pressed:border-[var(--ink)] aria-pressed:text-[var(--ink)]"
-                onClick={() => {
-                  setPanel(name);
-                  const editor = editorRef.current;
-                  if (editor && editor.getBoundingClientRect().top < 0)
-                    editor.scrollIntoView();
-                }}
+                onClick={() => setPanel(name)}
               >
                 {name}
               </button>
             ))}
           </div>
         </div>
-        <div className={panel === "Versions" ? "block" : "hidden lg:block"}>
+        <div
+          className={
+            panel === "Versions"
+              ? "-mx-1 overflow-y-auto overscroll-contain px-1 lg:overflow-visible"
+              : "hidden lg:block"
+          }
+        >
           <div className={row + " !mt-5"}>
             <h2 className={heading}>Versions</h2>
             <div className="flex gap-4">
@@ -289,7 +286,12 @@ export default function Editor() {
           </div>
         </div>
       </div>
-      <div>
+      <div
+        key={panel}
+        role="region"
+        aria-label="Wallpaper controls"
+        className={`overflow-y-auto overscroll-contain px-2 ${panel === "Versions" ? "hidden lg:block" : ""}`}
+      >
         <div className={panel === "Adjustments" ? "block" : "hidden lg:block"}>
           <div className={row + " !mt-5 lg:!mt-0"}>
             <h2 className={heading}>Adjustments</h2>
