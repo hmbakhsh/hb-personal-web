@@ -2,7 +2,13 @@
 
 import { createQueue, type Queue } from "./render";
 import { createPreview } from "./preview";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+} from "react";
 import {
   paint,
   palettes,
@@ -75,21 +81,31 @@ export default function Editor() {
   const [width, height] = sizes[size];
   const [cpu, setCpu] = useState(false);
   const renderer = useRef<ReturnType<typeof createPreview>>(null);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
+  const dragFrame = useRef<number | null>(null);
+  const lightInputs = useRef<(HTMLInputElement | null)[]>([]);
+  const lightValues = useRef<(HTMLSpanElement | null)[]>([]);
+  const draw = useCallback(
+    (version: Version) => {
       const canvas = preview.current!;
       const w = Math.min(1536, Math.round((1536 * width) / height));
       const h = Math.round((w * height) / width);
       if (cpu) {
-        paint(canvas, w, h, current);
+        paint(canvas, w, h, version);
         return;
       }
       renderer.current ??= createPreview(canvas);
       if (!renderer.current) setCpu(true);
-      else renderer.current(w, h, current);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [current, width, height, cpu]);
+      else renderer.current(w, h, version);
+    },
+    [width, height, cpu],
+  );
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => draw(current));
+    return () => {
+      cancelAnimationFrame(frame);
+      if (dragFrame.current !== null) cancelAnimationFrame(dragFrame.current);
+    };
+  }, [current, draw]);
 
   useEffect(() => {
     const canvas = preview.current!;
@@ -118,20 +134,33 @@ export default function Editor() {
     const colors = palettes.find(([n]) => n === name)![1];
     edit({ c: colors.split(" ").map((c) => "#" + c) }, i);
   }
-  function move(e: PointerEvent<HTMLCanvasElement>) {
+  // Only the canvas and two light readouts change during a drag.
+  // Commit the final position to React and undo history once on release.
+  function move(e: PointerEvent<HTMLCanvasElement>, commit = false) {
     const rect = e.currentTarget.getBoundingClientRect();
     const percent = (x: number) => Math.max(0, Math.min(1, x)) * 100;
-    edit(
-      {
-        v: [
-          ...current.v.slice(0, 5),
-          percent((e.clientX - rect.left) / rect.width),
-          percent((e.clientY - rect.top) / rect.height),
-        ],
-      },
-      active,
-      false,
-    );
+    const v = [
+      ...current.v.slice(0, 5),
+      percent((e.clientX - rect.left) / rect.width),
+      percent((e.clientY - rect.top) / rect.height),
+    ];
+    if (dragFrame.current !== null) cancelAnimationFrame(dragFrame.current);
+    if (commit) {
+      dragFrame.current = null;
+      edit({ v });
+      return;
+    }
+    dragFrame.current = requestAnimationFrame(() => {
+      dragFrame.current = null;
+      draw({ ...current, v });
+      for (const i of [5, 6]) {
+        const input = lightInputs.current[i];
+        if (!input) continue;
+        input.value = String(Math.round(v[i]));
+        const value = lightValues.current[i];
+        if (value) value.textContent = input.value + "%";
+      }
+    });
   }
   async function download() {
     setSaving(true);
@@ -178,7 +207,6 @@ export default function Editor() {
             className="mx-auto w-full [--preview-height:29svh] lg:[--preview-height:min(48svh,calc(100cqh-215px))] cursor-grab touch-pan-y touch-pinch-zoom rounded-xl active:cursor-grabbing"
             onPointerDown={(e) => {
               if (e.pointerType === "touch") return;
-              remember();
               e.currentTarget.setPointerCapture(e.pointerId);
               move(e);
             }}
@@ -189,11 +217,9 @@ export default function Editor() {
               )
                 move(e);
             }}
-            onPointerUp={(e) => {
-              if (e.pointerType === "touch") {
-                remember();
-                move(e);
-              }
+            onPointerUp={(e) => move(e, true)}
+            onPointerCancel={(e) => {
+              if (e.pointerType !== "touch") move(e, true);
             }}
           />
           <div className="mt-3 flex items-center justify-between gap-1">
@@ -358,6 +384,9 @@ export default function Editor() {
             >
               <span className="w-20">{label}</span>
               <input
+                ref={(el) => {
+                  lightInputs.current[i] = el;
+                }}
                 type="range"
                 className="min-w-0 flex-1 cursor-pointer accent-[var(--ink)]"
                 min={min}
@@ -379,9 +408,11 @@ export default function Editor() {
                   )
                 }
               />
-              <span className="w-12 text-right font-mono text-xs text-[var(--grey-1)]">
-                {Math.round(current.v[i])}
-                {unit ?? "%"}
+              <span
+                ref={(el) => { lightValues.current[i] = el; }}
+                className="w-12 text-right font-mono text-xs text-[var(--grey-1)]"
+              >
+                {Math.round(current.v[i]) + (unit ?? "%")}
               </span>
             </label>
           ))}
