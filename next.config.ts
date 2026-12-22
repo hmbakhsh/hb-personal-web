@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  // Photo pages live in the hbak-pics Vercel project, so photos stay out of this public repo.
+  async rewrites() {
+    return [{ source: "/a/:path*", destination: "https://hbak-pics.vercel.app/a/:path*" }];
+  },
   async redirects() {
     return [
       { source: "/rootie", destination: "/projects/rootie", permanent: false },
