@@ -1,3 +1,5 @@
+"use client"; // the drawings would otherwise be sent twice, as HTML and as page data
+
 import { ART, type StickerName } from "./art";
 
 // Decorative, so hidden from screen readers. StickerMotion brings it to life.

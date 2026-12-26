@@ -120,6 +120,7 @@ function crowd(svg: SVGSVGElement, calm: boolean): Reaction {
 }
 
 const COUNT_S = 0.8;
+const BRAID_DEG = 30; // every this many degrees of spin, the rings line up into a braid again
 
 // Three seconds of attention, then it's gone.
 function stamp(svg: SVGSVGElement, calm: boolean): Reaction {
@@ -141,12 +142,14 @@ function stamp(svg: SVGSVGElement, calm: boolean): Reaction {
       const text = left > 0 ? `${left} sec` : "gone";
       if (label.textContent !== text) label.textContent = text;
 
-      if (!calm && left > 0) spin += dt * lift * 60;
+      if (!calm && active && left > 0) spin += dt * lift * 60;
+      const rest = Math.ceil(spin / BRAID_DEG) * BRAID_DEG;
+      if (!active) spin = ease(spin, rest, 5, dt);
       shut = ease(shut, left > 0 ? 0 : 1, 16, dt);
-      rings.forEach((ring, i) => ring.setAttribute("transform", `rotate(${round(spin * (i % 2 ? -0.35 : 0.35))} 62 63)`));
-      iris.forEach((ring, i) => ring.setAttribute("transform", `rotate(${round(spin * (1 + i * 0.12))} 62 63)`));
+      rings.forEach((ring, i) => ring.setAttribute("transform", `rotate(${round((spin / 3) * (i % 2 ? -1 : 1))} 62 63)`));
+      iris.forEach((ring, i) => ring.setAttribute("transform", `rotate(${round(spin * (i % 2 ? -1 : 1))} 62 63)`));
       eyeball.setAttribute("transform", `translate(0 63) scale(1 ${round(1 - shut * 0.95)}) translate(0 -63)`);
-      return active || lift > 0 || shut !== 0;
+      return active || lift > 0 || shut !== 0 || spin !== rest;
     },
   };
 }
@@ -154,6 +157,7 @@ function stamp(svg: SVGSVGElement, calm: boolean): Reaction {
 // The bulge follows the pointer. Press it and it dents, then springs back.
 function bulge(svg: SVGSVGElement): Reaction {
   const [checker] = parts(svg, "checker");
+  const [ball] = parts(svg, "ball");
   let x = 0;
   let y = 0;
   let strength = 1;
@@ -176,6 +180,9 @@ function bulge(svg: SVGSVGElement): Reaction {
         speed = 0;
       }
       checker.setAttribute("d", checkerPath(x, y, strength));
+      // The shading flattens with the bulge.
+      ball.setAttribute("transform", `translate(${round(72 + x * 72)} ${round(72 + y * 72)})`);
+      ball.setAttribute("opacity", `${round(Math.max(0, Math.min(1, strength)))}`);
       return !settled || x !== targetX || y !== targetY;
     },
   };
@@ -196,7 +203,7 @@ function scroll(svg: SVGSVGElement, calm: boolean): Reaction {
       speed = ease(speed, active && !calm ? 260 : 0, active ? 3 : 1.6, dt);
       if (!active && speed < 2) speed = 0;
       angle = (angle - speed * dt) % 360;
-      spiral.setAttribute("transform", `rotate(${round(angle)} 72 88)`);
+      spiral.setAttribute("transform", `rotate(${round(angle)} 72 94)`);
       foil.setAttribute(
         "gradientTransform",
         `rotate(${round(lift * x * 50)} .5 .5) translate(${round(lift * y * 0.3)} 0)`,

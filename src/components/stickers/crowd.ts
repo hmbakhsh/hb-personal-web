@@ -1,3 +1,5 @@
+import { outline } from "./path";
+
 // Three people from the 36labs.ai crowd: same proportions, slouch, walk and dot
 // pattern as the site. Body units put the feet at 0 and the crown near -1.
 
@@ -72,6 +74,21 @@ const polygon = (outline: Point[]): Shape => ({
     return inside;
   },
 });
+
+// Rounds a rough outline by cutting its corners.
+const soften = (points: Point[], passes = 3): Point[] =>
+  passes === 0
+    ? points
+    : soften(
+        points.flatMap(([ax, ay], i): Point[] => {
+          const [bx, by] = points[(i + 1) % points.length];
+          return [
+            [mix(ax, bx, 0.25), mix(ay, by, 0.25)],
+            [mix(ax, bx, 0.75), mix(ay, by, 0.75)],
+          ];
+        }),
+        passes - 1,
+      );
 
 const turn = (points: Point[], cx: number, cy: number, angle: number) =>
   points.map(
@@ -160,7 +177,7 @@ function build({ phase, up = 0 }: Pose) {
 
   const edge = (side: 1 | 2) =>
     TORSO.map((row): Point => [row[side] + leanAt(row[0]), row[0] + (row[0] < -0.5 ? drop : drop * 0.5)]);
-  body.push(polygon([...edge(1), ...edge(2).reverse()]));
+  body.push(polygon(soften([...edge(1), ...edge(2).reverse()])));
   body.push(limb([0, -0.5 + drop], 0.05, [0, -hip], 0.045));
 
   // One arm holds the phone up. The other swings while walking.
@@ -188,12 +205,10 @@ function build({ phase, up = 0 }: Pose) {
   return { body, phone };
 }
 
-const round = (v: number) => +v.toFixed(1);
-
 function person(pose: Pose, { x: centre, feet, height, flip }: Place) {
   const { body, phone } = build(pose);
-  const outline = [...body, phone]
-    .map((shape) => `M${shape.outline.map(([x, y]) => `${round(centre + x * height * flip)} ${round(feet + y * height)}`).join("L")}Z`)
+  const edges = [...body, phone]
+    .map((shape) => outline(shape.outline.map(([x, y]) => [centre + x * height * flip, feet + y * height])))
     .join("");
   const share = (col: number, row: number, has: Shape["has"]) => {
     let hits = 0;
@@ -217,15 +232,16 @@ function person(pose: Pose, { x: centre, feet, height, flip }: Place) {
       else if (share(col, row, inBody) * fade > threshold) bodyDots += dot;
     }
   }
-  return { outline, bodyDots, phoneDots };
+  return { outline: edges, bodyDots, phoneDots };
 }
 
-const PAPER = "#0d0d0f";
+// Gradients defined next to the drawing in art.tsx.
+const paint = (name: string) => `url(#sticker-crowd-${name})`;
 const LEFT: Place = { x: 46, feet: 160, height: 138, flip: -1 };
 const RIGHT: Place = { x: 126, feet: 160, height: 138, flip: 1 };
 const MIDDLE: Place = { x: 85, feet: 166, height: 150, flip: 1 };
 // White paper behind them, so no slivers of the page show between their legs.
-const BACKING = "M50 74H122V152H50Z";
+const BACKING = "M52 98Q80 88 102 72H122V152H52Z";
 
 /** `walked` is how far the outer two are through a stride. `up` is the middle one noticing you. */
 export function crowdMarkup(walked: number, up: number) {
@@ -239,13 +255,13 @@ export function crowdMarkup(walked: number, up: number) {
   const dots = (width: number, colour: string, path: string) =>
     `<path fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" d="${path}"/>`;
   return (
-    edge(22, "#fff", BACKING + sides + middle.outline) +
-    edge(12, PAPER, sides) +
-    dots(3.4, "#c4c4bd", left.bodyDots + right.bodyDots) +
+    edge(22, paint("edge"), BACKING + sides + middle.outline) +
+    edge(12, paint("body"), sides) +
+    dots(3.4, paint("grey"), left.bodyDots + right.bodyDots) +
     dots(4, "#fff", left.phoneDots + right.phoneDots) +
-    edge(20, "#fff", middle.outline) +
-    edge(12, PAPER, middle.outline) +
-    dots(3.4, "#3fd0d4", middle.bodyDots) +
+    edge(20, paint("edge"), middle.outline) +
+    edge(12, paint("body"), middle.outline) +
+    dots(3.4, paint("teal"), middle.bodyDots) +
     dots(4, "#fff", middle.phoneDots)
   );
 }

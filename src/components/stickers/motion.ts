@@ -181,6 +181,8 @@ export function startStickers() {
       : `translateX(${round(s.shift)}px) perspective(420px) rotateX(${round(s.tiltX)}deg) rotateY(${round(s.tiltY)}deg) rotate(${round(s.swing)}deg) scale(${round(scale * (1 + s.squash))}, ${round(scale * (1 - s.squash))})`;
     for (const layer of s.el.children) (layer as HTMLElement).style.transform = transform;
 
+    s.el.style.setProperty("--sheen", resting ? "" : `${round(s.tiltY / TILT_DEG)}`);
+
     const reacting = s.reaction.step({ active, lift: s.lift, x, y, pointer: pointer && { dx, dy }, dt });
     return reacting || !resting || s.lift !== liftTo || s.shift !== shiftTo || s.peel > 0 || !!s.grab;
   };
