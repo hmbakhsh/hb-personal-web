@@ -5,7 +5,7 @@ import { IslandIcon } from "@/components/projects/icons";
 
 export const metadata: Metadata = {
   title: "Island",
-  description: "Dynamic Island for your Mac",
+  description: "Dynamic island for Mac OS",
 };
 
 export default function Island() {
@@ -13,7 +13,7 @@ export default function Island() {
     <ProjectPage
       icon={<IslandIcon />}
       name="Island"
-      tagline="Dynamic Island for your Mac"
+      tagline="Dynamic island for Mac OS"
       demo={<IslandDemo />}
       install={["git clone https://github.com/hmbakhsh/island", "cd island && just install"]}
       installNote="macOS 14+, Swift 5.9+ and just. Installs Island.app and the island CLI."

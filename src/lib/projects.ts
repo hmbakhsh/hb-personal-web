@@ -12,20 +12,17 @@ export const projects: Project[] = [
   {
     slug: "rootie",
     name: "Rootie",
-    description:
-      "Deterministic link routing to Chromium profiles",
+    description: "Link routing for chromium browsers",
   },
   {
     slug: "island",
     name: "Island",
-    description:
-      "Dynamic Island for your Mac",
+    description: "Dynamic island for Mac OS",
   },
   {
     slug: "hacky",
     name: "Hacky",
-    description:
-      "A shared MCP hub for your hackathon",
+    description: "MCP for organising hackathons",
     url: "https://hacky.sh",
   },
 ];

@@ -5,7 +5,6 @@ import { createShader, type ShaderController } from "glimm";
 import { renderHalftone } from "@/lib/halftone";
 import { createWaterShader, type WaterShader } from "@/lib/waterShader";
 
-const SIZE_PX = 68;
 const RENDER_DPR = 2;
 
 const SMOOTH_TIME_S = 0.75;
@@ -59,7 +58,7 @@ function cropPhoto(photo: HTMLImageElement, size: number) {
   return canvas;
 }
 
-export default function Avatar() {
+export default function Avatar({ size: boxSize }: { size: number }) {
   const photoRef = useRef<HTMLImageElement>(null);
   const waterCanvasRef = useRef<HTMLCanvasElement>(null);
   const bandCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -113,11 +112,11 @@ export default function Avatar() {
     const bandCanvas = bandCanvasRef.current;
     if (!photo?.complete || !waterCanvas || !bandCanvas) return false;
 
-    const size = SIZE_PX * RENDER_DPR;
-    const halftone = await renderHalftone(photo, SIZE_PX);
+    const size = boxSize * RENDER_DPR;
+    const halftone = await renderHalftone(photo, boxSize);
     const water = createWaterShader(waterCanvas, {
-      cssWidth: SIZE_PX,
-      cssHeight: SIZE_PX,
+      cssWidth: boxSize,
+      cssHeight: boxSize,
       dpr: RENDER_DPR,
       strength: WATER_STRENGTH,
       bandWidth: WATER_BAND_WIDTH,
@@ -180,7 +179,8 @@ export default function Avatar() {
 
   return (
     <div
-      className="relative h-[68px] w-[68px] select-none overflow-hidden rounded-[15px]"
+      className="relative shrink-0 select-none overflow-hidden"
+      style={{ width: boxSize, height: boxSize, borderRadius: boxSize * 0.28 }}
       onPointerEnter={moveTo(1)}
       onPointerLeave={moveTo(0)}
     >
@@ -189,7 +189,8 @@ export default function Avatar() {
         className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-[#8d919b] to-[#6a6e75]"
       >
         <span
-          className="text-[27px] font-semibold leading-none tracking-[-0.02em] text-white"
+          className="font-semibold leading-none tracking-[-0.02em] text-white"
+          style={{ fontSize: boxSize * 0.4 }}
         >
           HB
         </span>
