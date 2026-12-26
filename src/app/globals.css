@@ -25,6 +25,47 @@
   --rootie-personal: #6fd39a;
 }
 
+/* The homepage fits one screen. Spacing follows the screen's height, and the
+   gaps below the past roles shrink to make room when one is opened. */
+html:has(.home) {
+  overscroll-behavior: none;
+}
+
+.home {
+  --gap: clamp(16px, 5dvh, 44px);
+  height: 100dvh;
+  padding-top: clamp(20px, 12dvh - 24px, 104px);
+}
+
+.home > * {
+  flex: none;
+}
+
+.home > .home-gap {
+  flex: 0 1 var(--gap);
+  min-height: 12px;
+}
+
+.home > .home-gap-stickers {
+  flex-basis: clamp(24px, 9dvh, 78px);
+  min-height: 20px;
+}
+
+/* Too short for both, so the stickers step aside while a role is open. */
+@media (max-height: 700px) {
+  .home:has(details[open]) :is([data-sticker-row], .home-gap-stickers) {
+    display: none;
+  }
+}
+
+/* The smallest phones. */
+@media (max-height: 580px) {
+  .home {
+    --gap: 14px;
+    padding-top: 16px;
+  }
+}
+
 .home {
   --grey-2: #737373;
   --accent: #4242a0;
@@ -70,6 +111,8 @@
 }
 
 .sticker-back {
+  /* The folded copy reaches past the sticker and would make the page scroll. */
+  overflow: clip;
   filter: drop-shadow(-1px -1px 2px #0006);
 }
 

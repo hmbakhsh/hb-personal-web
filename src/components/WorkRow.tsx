@@ -7,10 +7,12 @@ export type Job = {
   description: string;
 };
 
-// A native disclosure, so it opens instantly and works without JavaScript.
+// A native disclosure, so it opens instantly and works without JavaScript. The
+// shared name keeps one open at a time, so the page always fits the screen.
 export default function WorkRow({ job, delay }: { job: Job; delay: number }) {
   return (
     <details
+      name="work"
       className="reveal reveal-near group text-[15px] leading-[1.6]"
       style={{ animationDelay: `${delay}s` }}
     >

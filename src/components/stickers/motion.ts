@@ -9,6 +9,8 @@ const MAX_FRAME_S = 0.034;
 const DRAG_THRESHOLD_PX = 5;
 const TAP_HOLD_MS = 4200;
 const TILT_DEG = 13;
+// Room for a lifted sticker, so dragging to an edge never makes the page scroll.
+const EDGE_PX = 20;
 
 type Sticker = {
   el: HTMLElement;
@@ -239,8 +241,9 @@ export function startStickers() {
       el.dataset.dragging = "";
       const box = el.getBoundingClientRect();
       const home = box.left - s.x;
-      s.toX = clamp(x, -home, document.documentElement.clientWidth - box.width - home);
-      s.toY = y;
+      s.toX = clamp(x, EDGE_PX - home, document.documentElement.clientWidth - box.width - home - EDGE_PX);
+      const top = box.top - s.y;
+      s.toY = clamp(y, EDGE_PX - top, document.documentElement.clientHeight - box.height - top - EDGE_PX);
     }, { signal });
 
     const release = (e: PointerEvent) => {

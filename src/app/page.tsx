@@ -43,7 +43,7 @@ const headingClass = "reveal-fade mb-1.5 text-[15px] leading-[1.6] text-[var(--g
 
 export default function Home() {
   return (
-    <main className="home mx-auto max-w-[35rem] overflow-x-clip px-6 pb-24 pt-16 sm:overflow-x-visible sm:pt-[104px]">
+    <main className="home mx-auto flex min-h-dvh max-w-[35rem] flex-col overflow-x-clip px-6 sm:overflow-x-visible">
       <header className="reveal text-[19px] leading-[1.6] tracking-[-0.012em]">
         <div className="flex items-center gap-2.5">
           <Avatar size={28} />
@@ -83,7 +83,7 @@ export default function Home() {
         </nav>
       </header>
 
-      <section className="mt-11">
+      <section className="mt-[var(--gap)]">
         <h2 className={headingClass} style={{ animationDelay: "0.08s" }}>
           Previously
         </h2>
@@ -92,7 +92,8 @@ export default function Home() {
         ))}
       </section>
 
-      <section className="mt-11">
+      <div className="home-gap" />
+      <section>
         <h2 className={headingClass} style={{ animationDelay: "0.26s" }}>
           Side projects
         </h2>
@@ -105,9 +106,10 @@ export default function Home() {
         ))}
       </section>
 
+      <div className="home-gap home-gap-stickers" />
       <div
         data-sticker-row
-        className="reveal-fade mt-[78px] flex items-center justify-between gap-2.5 [--k:0.36] max-[380px]:gap-2 max-[380px]:[--k:0.28] sm:justify-start sm:gap-[18px] sm:[--k:0.46]"
+        className="reveal-fade mb-6 flex items-center justify-between gap-2.5 [--k:0.36] max-[380px]:gap-2 max-[380px]:[--k:0.28] sm:justify-start sm:gap-[18px] sm:[--k:0.46]"
         style={{ animationDelay: `${STICKERS_DELAY}s` }}
       >
         <Sticker name="sitting" />
