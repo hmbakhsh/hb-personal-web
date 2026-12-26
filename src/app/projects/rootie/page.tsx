@@ -5,7 +5,7 @@ import { RootieIcon } from "@/components/projects/icons";
 
 export const metadata: Metadata = {
   title: "Rootie",
-  description: "Deterministic link routing to Chromium profiles",
+  description: "Link routing for chromium browsers",
 };
 
 export default function Rootie() {
@@ -13,7 +13,7 @@ export default function Rootie() {
     <ProjectPage
       icon={<RootieIcon />}
       name="Rootie"
-      tagline="Deterministic link routing to Chromium profiles"
+      tagline="Link routing for chromium browsers"
       demo={<RootieDemo />}
       install={["brew install --cask hmbakhsh/tap/rootie", "rootie setup"]}
       installNote="macOS 13+. Not notarized yet, so macOS may ask to approve the first launch."

@@ -10,7 +10,6 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
   type ComponentProps,
   type MouseEvent,
   type ReactNode,
@@ -38,9 +37,6 @@ const SHADER_OVERSCAN = 0.2;
 const OVERLAY_ATTRIBUTE = "data-page-transition";
 const SNAPSHOT_SKIP_ATTRIBUTE = "data-snapshot-skip";
 
-// If scripts haven't finished by then, the page shows without the intro.
-const INTRO_DEADLINE_MS = process.env.NODE_ENV === "development" ? 15000 : 3500;
-
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smoothstep = (t: number) => t * t * (3 - 2 * t);
 const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
@@ -57,9 +53,6 @@ const viewportSize = () => ({
 
 // A picture of what's on screen now, the same size as the viewport.
 async function snapshotViewport() {
-  // The clone would replay the entrance from opacity 0, so settle it first.
-  document.documentElement.dataset.navigated = "";
-
   const dpr = renderDpr();
   const page = await domToCanvas(document.body, {
     scale: dpr,
@@ -85,17 +78,6 @@ async function snapshotViewport() {
   ctx.fillRect(0, 0, viewport.width, viewport.height);
   ctx.drawImage(page, 0, -Math.round(window.scrollY * dpr));
   return viewport;
-}
-
-function solidImage(color: string) {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 2;
-  const ctx = canvas.getContext("2d");
-  if (ctx) {
-    ctx.fillStyle = color;
-    ctx.fillRect(0, 0, 2, 2);
-  }
-  return canvas;
 }
 
 function playBand(water: WaterShader, band: ShaderController | null) {
@@ -124,12 +106,9 @@ const TransitionContext = createContext<Transition | null>(null);
 export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [skipIntro] = useState(() => skipTransition(pathname));
   const overlayRef = useRef<HTMLDivElement>(null);
   const waterCanvasRef = useRef<HTMLCanvasElement>(null);
   const bandCanvasRef = useRef<HTMLCanvasElement>(null);
-  const introCoverRef = useRef<HTMLDivElement>(null);
-  const introStarted = useRef(false);
   const onCommit = useRef<(() => void) | null>(null);
   const prepared = useRef<{ shot: Promise<HTMLCanvasElement>; at: number; scrollY: number } | null>(null);
   const busy = useRef(false);
@@ -233,69 +212,6 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     [currentShot],
   );
 
-  // First load: the page is hidden behind a plain cover until it can be photographed.
-  useEffect(() => {
-    if (introStarted.current) return;
-    introStarted.current = true;
-    if (skipTransition(currentPath.current)) return;
-
-    const cover = introCoverRef.current;
-    const overlay = overlayRef.current;
-    const waterCanvas = waterCanvasRef.current;
-    const bandCanvas = bandCanvasRef.current;
-    if (!cover || !overlay || !waterCanvas || !bandCanvas || prefersReducedMotion()) return;
-
-    let destroy = () => {};
-    (async () => {
-      busy.current = true;
-      try {
-        await document.fonts.ready;
-        await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
-
-        const { width, height } = viewportSize();
-        const water = createWaterShader(waterCanvas, {
-          cssWidth: width,
-          cssHeight: height,
-          dpr: renderDpr(),
-          strength: 1,
-          bandWidth: WATER_BAND_WIDTH,
-          curve: BAND_CURVE,
-        });
-        if (!water) return;
-        const band = createShader({
-          canvas: bandCanvas,
-          direction: "btt",
-          bandTight: 8,
-          curve: BAND_CURVE,
-          brightness: 0.8,
-          rippleAmount: 0.5,
-          waveSpeed: 0.6,
-          feather: 0,
-        });
-        destroy = () => {
-          water.destroy();
-          band?.destroy();
-        };
-
-        const page = await snapshotViewport();
-        if (performance.now() > INTRO_DEADLINE_MS) return;
-
-        water.setImages(solidImage(getComputedStyle(document.body).backgroundColor), page);
-        water.draw(BAND_START, 0, 0);
-        overlay.style.display = "block";
-        cover.style.display = "none";
-        await playBand(water, band);
-      } catch (error) {
-        console.error("intro transition failed", error);
-      } finally {
-        cover.style.display = "none";
-        overlay.style.display = "none";
-        destroy();
-        busy.current = false;
-      }
-    })();
-  }, []);
-
   const go = useCallback(
     (href: string) => {
       if (busy.current) return;
@@ -378,13 +294,6 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
         <canvas ref={waterCanvasRef} className="absolute inset-0 h-full w-full" />
         <canvas ref={bandCanvasRef} className="absolute inset-0 h-full w-full" />
       </div>
-      {!skipIntro && <div
-        ref={introCoverRef}
-        {...{ [OVERLAY_ATTRIBUTE]: "" }}
-        aria-hidden
-        className="intro-cover"
-        style={{ animationDelay: `${INTRO_DEADLINE_MS}ms` }}
-      />}
     </TransitionContext.Provider>
   );
 }

@@ -1,25 +1,16 @@
 import Avatar from "@/components/Avatar";
 import ProjectRow from "@/components/ProjectRow";
-import WorkRow from "@/components/WorkRow";
+import Sticker from "@/components/stickers/Sticker";
+import StickerMotion from "@/components/stickers/StickerMotion";
+import WorkRow, { type Job } from "@/components/WorkRow";
 import { projects } from "@/lib/projects";
 
-const work = [
-  {
-    name: "36 Labs",
-    role: "CTO",
-    url: "https://36labs.ai",
-    logo: "/logos/36labs.svg",
-    preview: "/previews/36labs.jpg",
-    dates: "2026 –",
-    description:
-      "Autonomous creative intelligence. Leading research and engineering on creativity in large language models.",
-  },
+const previousWork: Job[] = [
   {
     name: "Prism",
     role: "Founder",
     url: "https://prismpms.com",
     logo: "/logos/prism.png",
-    preview: "/previews/prism.jpg",
     dates: "2024 – 25",
     description:
       "Cloud-native practice management for independent opticians: clinical records, dispensing, and retail in one platform. Built product and engineering from zero.",
@@ -29,52 +20,51 @@ const work = [
     role: "Investment Team & SWE",
     url: "https://galilei.co.uk",
     logo: "/logos/galilei-mark.svg",
-    preview: "/previews/galilei.jpg",
     dates: "2022 – 24",
     description:
       "Institutional wealth manager spun out of Goldman Sachs, managing over $1B in multi-asset class portfolios with a specialty in alternatives.",
   },
 ];
 
-// Seconds. Gaps shrink down the page so the entrance reads as one wave.
-const WORK_DELAYS = [0.12, 0.2, 0.26];
-const PROJECT_DELAYS = [0.34, 0.38, 0.41];
-
 // Phones get the short label so all four fit on one row.
 const links = [
-  { label: "x.com/hmbakhsh", short: "x", url: "https://x.com/hmbakhsh" },
-  { label: "github", url: "https://github.com/hmbakhsh" },
-  { label: "linkedin", url: "https://www.linkedin.com/in/haroonbakhsh1" },
-  { label: "h@hbak.co", short: "email", url: "mailto:h@hbak.co" },
+  { label: "X", url: "https://x.com/hmbakhsh" },
+  { label: "GitHub", url: "https://github.com/hmbakhsh" },
+  { label: "LinkedIn", url: "https://www.linkedin.com/in/haroonbakhsh1" },
+  { label: "h@hbak.co", short: "Email", url: "mailto:h@hbak.co" },
 ];
+
+const headingClass = "mb-1.5 text-[15px] leading-[1.6] text-[var(--grey-2)]";
 
 export default function Home() {
   return (
-    <div className="mx-auto max-w-[36rem] px-6 pb-24 pt-24 sm:pt-32">
-      <header className="reveal">
-        <Avatar />
-        <h1 className="mt-5 text-[18px] font-semibold tracking-tight">
-          Haroon Bakhsh
-        </h1>
-        <p className="mt-0.5 text-[17px] leading-relaxed text-[var(--grey-1)]">
-          Member of Technical Staff at{" "}
-          <a
-            href="https://36labs.ai"
-            className="border-b border-[var(--line)] text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
-          >
-            36 Labs
-          </a>
-          , researching creativity in large language models.
+    <main className="home mx-auto flex min-h-dvh max-w-[35rem] flex-col overflow-x-clip px-6 sm:overflow-x-visible">
+      <header className="text-[19px] leading-[1.6] tracking-[-0.012em]">
+        <div className="flex items-center gap-2.5">
+          <Avatar size={28} />
+          <h1 className="font-semibold tracking-[-0.02em]">Haroon Bakhsh</h1>
+        </div>
+        <p className="mt-1 max-w-[29rem] leading-[1.65] text-[var(--grey-1)]">
+          CTO at{" "}
+          <span className="whitespace-nowrap">
+            <span className="mx-0.5 -my-1.5 inline-block align-[-0.38em] leading-none [--k:0.31]">
+              <Sticker name="chrome" tilt={-4} />
+            </span>{" "}
+            <a href="https://36labs.ai" className="font-medium text-[var(--ink)] hover:text-[var(--accent)]">
+              36 Labs
+            </a>
+            ,
+          </span>{" "}
+          researching creativity in large language models.
         </p>
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 sm:gap-x-6">
+        <nav className="mt-3 flex flex-wrap gap-x-4 gap-y-0.5 text-[15px]">
           {links.map((link) => (
             <a
               key={link.label}
               href={link.url}
               aria-label={link.label}
-              className="whitespace-nowrap font-mono text-sm text-[var(--grey-1)] transition-colors hover:text-[var(--ink)]"
+              className="text-[var(--grey-1)] hover:text-[var(--ink)]"
             >
-              <span className="text-[12px] text-[var(--grey-2)]">↗ </span>
               {link.short ? (
                 <>
                   <span className="sm:hidden">{link.short}</span>
@@ -85,34 +75,37 @@ export default function Home() {
               )}
             </a>
           ))}
-        </div>
+        </nav>
       </header>
 
-      <section className="mt-16">
-        <p
-          className="reveal-fade mb-2 font-mono text-[13px] uppercase tracking-[0.1em] text-[var(--grey-2)]"
-          style={{ animationDelay: "0.08s" }}
-        >
-          Work
-        </p>
-
-        {work.map((job, i) => (
-          <WorkRow key={job.name} job={job} delay={WORK_DELAYS[i]} />
+      <section className="mt-[var(--gap)]">
+        <h2 className={headingClass}>Previously</h2>
+        {previousWork.map((job) => (
+          <WorkRow key={job.name} job={job} />
         ))}
       </section>
 
-      <section className="mt-16">
-        <p
-          className="reveal-fade mb-2 font-mono text-[13px] uppercase tracking-[0.1em] text-[var(--grey-2)]"
-          style={{ animationDelay: "0.3s" }}
-        >
-          Side projects
-        </p>
-
-        {projects.map((project, i) => (
-          <ProjectRow key={project.slug} project={project} delay={PROJECT_DELAYS[Math.min(i, PROJECT_DELAYS.length - 1)]} />
+      <div className="home-gap" />
+      <section>
+        <h2 className={headingClass}>Side projects</h2>
+        {projects.map((project) => (
+          <ProjectRow key={project.slug} project={project} />
         ))}
       </section>
-    </div>
+
+      <div className="home-gap home-gap-stickers" />
+      <div
+        data-sticker-row
+        className="mb-6 flex items-center justify-between gap-2.5 [--k:0.36] max-[380px]:gap-2 max-[380px]:[--k:0.28] sm:justify-start sm:gap-[18px] sm:[--k:0.46]"
+      >
+        <Sticker name="sitting" />
+        <Sticker name="eye" tilt={-5} />
+        <Sticker name="stamp" tilt={5} />
+        <Sticker name="bulge" tilt={-6} />
+        <Sticker name="scroll" tilt={5} />
+        <Sticker name="bar" tilt={-3} />
+      </div>
+      <StickerMotion />
+    </main>
   );
 }

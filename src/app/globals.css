@@ -14,16 +14,118 @@
   --rootie-personal: #16a34a;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f0f0f;
-    --ink: #ededed;
-    --grey-1: #a3a3a3;
-    --grey-2: #6b6b6b;
-    --line: #242424;
-    --rootie-work: #8aa4ff;
-    --rootie-personal: #6fd39a;
+:root.dark {
+  color-scheme: dark;
+  --bg: #0f0f0f;
+  --ink: #ededed;
+  --grey-1: #a3a3a3;
+  --grey-2: #6b6b6b;
+  --line: #242424;
+  --rootie-work: #8aa4ff;
+  --rootie-personal: #6fd39a;
+}
+
+/* The homepage fits one screen. Spacing follows the screen's height, and the
+   gaps below the past roles shrink to make room when one is opened. */
+html:has(.home) {
+  overscroll-behavior: none;
+}
+
+.home {
+  --gap: clamp(16px, 5dvh, 44px);
+  height: 100dvh;
+  padding-top: clamp(20px, 12dvh - 24px, 104px);
+}
+
+.home > * {
+  flex: none;
+}
+
+.home > .home-gap {
+  flex: 0 1 var(--gap);
+  min-height: 12px;
+}
+
+.home > .home-gap-stickers {
+  flex-basis: clamp(24px, 9dvh, 78px);
+  min-height: 20px;
+}
+
+/* Too short for both, so the stickers step aside while a role is open. */
+@media (max-height: 700px) {
+  .home:has(details[open]) :is([data-sticker-row], .home-gap-stickers) {
+    display: none;
   }
+}
+
+/* The smallest phones. */
+@media (max-height: 580px) {
+  .home {
+    --gap: 14px;
+    padding-top: 16px;
+  }
+}
+
+.home {
+  --grey-2: #737373;
+  --accent: #4242a0;
+}
+
+.dark .home {
+  --grey-2: #8a8a8a;
+  --accent: #939cea;
+}
+
+/* --w and --h come from the drawing, --k from where the sticker sits. */
+.sticker {
+  position: relative;
+  z-index: 3;
+  display: inline-block;
+  flex: none;
+  width: calc(var(--w) * var(--k) * 1px);
+  height: calc(var(--h) * var(--k) * 1px);
+  cursor: grab;
+  /* A vertical swipe that starts on a sticker still scrolls the page. */
+  touch-action: pan-y;
+  user-select: none;
+  filter: drop-shadow(0 1px 2px #0005);
+  transition: filter 0.18s;
+}
+
+.sticker[data-dragging] {
+  cursor: grabbing;
+  filter: drop-shadow(0 9px 12px #0006);
+}
+
+.sticker span {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sticker svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sticker-back {
+  /* The folded copy reaches past the sticker and would make the page scroll. */
+  overflow: clip;
+  filter: drop-shadow(-1px -1px 2px #0006);
+}
+
+.sticker-back span {
+  transform-origin: 0 0;
+  filter: brightness(0) invert(0.88);
+}
+
+/* Closes the gaps between stickers, so the pointer never falls between two. */
+[data-sticker-row] .sticker::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
 }
 
 ::selection {
@@ -31,58 +133,7 @@
   color: var(--bg);
 }
 
-/* Hides the page until the intro starts. The animation is the failsafe if it never does. */
-.intro-cover {
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  background: var(--bg);
-  animation: intro-failsafe 0s linear forwards;
-}
-
-@keyframes intro-failsafe {
-  to {
-    visibility: hidden;
-  }
-}
-
-.reveal {
-  --rise: 8px;
-  animation: reveal-in 0.6s var(--ease-out) both;
-}
-
-.reveal-near {
-  --rise: 4px;
-}
-
-.reveal-fade {
-  animation: fade-in 0.5s var(--ease-out) both;
-}
-
-@keyframes reveal-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--rise));
-  }
-}
-
-[data-navigated] .reveal,
-[data-navigated] .reveal-fade {
-  animation: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .intro-cover {
-    display: none;
-  }
-
-  .reveal,
-  .reveal-fade {
-    animation-name: fade-in;
-    animation-duration: 0.2s;
-    animation-delay: 0s !important;
-  }
-
   /* The demos explain a sequence, so they jump between its frames. */
   .demo * {
     transition-duration: 1ms !important;
