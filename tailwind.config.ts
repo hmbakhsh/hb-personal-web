@@ -7,6 +7,7 @@ const config: Config = {
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./content/**/*.mdx",
   ],
+  darkMode: "selector",
   future: {
     hoverOnlyWhenSupported: true,
   },
@@ -19,6 +20,7 @@ const config: Config = {
       fontFamily: {
         sans: ["var(--font-geist)", "sans-serif"],
         mono: ["var(--font-geist-mono)", "monospace"],
+        pixel: ["var(--font-pixel)", "monospace"],
       },
       typography: {
         DEFAULT: {

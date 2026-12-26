@@ -14,16 +14,75 @@
   --rootie-personal: #16a34a;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f0f0f;
-    --ink: #ededed;
-    --grey-1: #a3a3a3;
-    --grey-2: #6b6b6b;
-    --line: #242424;
-    --rootie-work: #8aa4ff;
-    --rootie-personal: #6fd39a;
-  }
+:root.dark {
+  color-scheme: dark;
+  --bg: #0f0f0f;
+  --ink: #ededed;
+  --grey-1: #a3a3a3;
+  --grey-2: #6b6b6b;
+  --line: #242424;
+  --rootie-work: #8aa4ff;
+  --rootie-personal: #6fd39a;
+}
+
+.home {
+  --grey-2: #737373;
+  --accent: #4242a0;
+}
+
+.dark .home {
+  --grey-2: #8a8a8a;
+  --accent: #939cea;
+}
+
+/* --w and --h come from the drawing, --k from where the sticker sits. */
+.sticker {
+  position: relative;
+  z-index: 3;
+  display: inline-block;
+  flex: none;
+  width: calc(var(--w) * var(--k) * 1px);
+  height: calc(var(--h) * var(--k) * 1px);
+  cursor: grab;
+  /* A vertical swipe that starts on a sticker still scrolls the page. */
+  touch-action: pan-y;
+  user-select: none;
+  filter: drop-shadow(0 1px 2px #0005);
+  transition: filter 0.18s;
+}
+
+.sticker[data-dragging] {
+  cursor: grabbing;
+  filter: drop-shadow(0 9px 12px #0006);
+}
+
+.sticker span {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sticker svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sticker-back {
+  filter: drop-shadow(-1px -1px 2px #0006);
+}
+
+.sticker-back span {
+  transform-origin: 0 0;
+  filter: brightness(0) invert(0.88);
+}
+
+/* Closes the gaps between stickers, so the pointer never falls between two. */
+[data-sticker-row] .sticker::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
 }
 
 ::selection {
