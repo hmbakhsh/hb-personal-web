@@ -1,6 +1,6 @@
 import { checkerPath } from "./checker";
 import { eyelidPath } from "./eyelid";
-import { figureMarkup } from "./figure";
+import { CROWD, crowdMarkup } from "./crowd";
 
 // Static drawings. `data-part` marks what motion.ts moves. Ids are page-wide, so
 // each sticker should appear once per page.
@@ -36,8 +36,8 @@ function DieCut({
   );
 }
 
-function Sitting() {
-  return <g data-part="figure" dangerouslySetInnerHTML={{ __html: figureMarkup(0) }} />;
+function Crowd() {
+  return <g data-part="crowd" dangerouslySetInnerHTML={{ __html: crowdMarkup(0, 0) }} />;
 }
 
 function AnimeEye() {
@@ -280,7 +280,7 @@ function Chrome36() {
 
 // `scale` evens out the drawings, which were made at different sizes.
 export const ART = {
-  sitting: { Art: Sitting, width: 118, height: 150, scale: 0.8 },
+  crowd: { Art: Crowd, ...CROWD, scale: 0.9 },
   eye: { Art: AnimeEye, width: 210, height: 146, scale: 0.68 },
   stamp: { Art: ThreeSec, width: 124, height: 154, scale: 0.8 },
   bulge: { Art: Bulge, width: 144, height: 144, scale: 0.72 },

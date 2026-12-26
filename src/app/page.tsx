@@ -98,7 +98,7 @@ export default function Home() {
         data-sticker-row
         className="mb-6 flex items-center justify-between gap-2.5 [--k:0.36] max-[380px]:gap-2 max-[380px]:[--k:0.28] sm:justify-start sm:gap-[18px] sm:[--k:0.46]"
       >
-        <Sticker name="sitting" />
+        <Sticker name="crowd" />
         <Sticker name="eye" tilt={-5} />
         <Sticker name="stamp" tilt={5} />
         <Sticker name="bulge" tilt={-6} />

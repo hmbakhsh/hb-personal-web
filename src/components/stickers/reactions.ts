@@ -1,7 +1,7 @@
 import type { StickerName } from "./art";
 import { checkerPath } from "./checker";
+import { crowdMarkup } from "./crowd";
 import { eyelidPath } from "./eyelid";
-import { figureMarkup } from "./figure";
 
 // What each sticker does when you pay attention to it.
 
@@ -85,25 +85,36 @@ function eye(svg: SVGSVGElement): Reaction {
   };
 }
 
-const POSES = 6;
+const STRIDE_FRAMES = 20;
+const LOOK_FRAMES = 8;
+const STRIDE_S = 1.3;
 
-// He looks up from his phone.
-function sitting(svg: SVGSVGElement): Reaction {
-  const [figure] = parts(svg, "figure");
-  const poses: string[] = [];
+// Everyone keeps walking on their phones. One of them notices you and looks up.
+function crowd(svg: SVGSVGElement, calm: boolean): Reaction {
+  const [group] = parts(svg, "crowd");
+  const drawn = new Map<string, string>();
   let up = 0;
-  let shown = 0;
+  let walked = 0; // 0 to 1 through a stride
+  let shown = "0 0";
 
   return {
     step({ active, dt }) {
       const target = active ? 1 : 0;
-      up = ease(up, target, 11, dt);
-      const pose = Math.round(up * POSES);
+      up = ease(up, target, 10, dt);
+      if (!calm && (active || walked > 0)) {
+        walked += dt / STRIDE_S;
+        // Once you leave, they finish the stride they're on.
+        if (walked >= 1) walked = active ? walked % 1 : 0;
+      }
+      const stride = Math.floor(walked * STRIDE_FRAMES);
+      const look = Math.round(up * LOOK_FRAMES);
+      const pose = `${stride} ${look}`;
       if (pose !== shown) {
         shown = pose;
-        figure.innerHTML = poses[pose] ??= figureMarkup(pose / POSES);
+        if (!drawn.has(pose)) drawn.set(pose, crowdMarkup(stride / STRIDE_FRAMES, look / LOOK_FRAMES));
+        group.innerHTML = drawn.get(pose)!;
       }
-      return up !== target;
+      return up !== target || (!calm && (active || walked > 0));
     },
   };
 }
@@ -262,7 +273,7 @@ function chrome(svg: SVGSVGElement, calm: boolean): Reaction {
 }
 
 export const REACTIONS: Record<StickerName, (svg: SVGSVGElement, calm: boolean) => Reaction> = {
-  sitting,
+  crowd,
   eye,
   stamp,
   bulge,
