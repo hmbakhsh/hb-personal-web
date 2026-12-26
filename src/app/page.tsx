@@ -44,10 +44,10 @@ export default function Home() {
           <Avatar size={28} />
           <h1 className="font-semibold tracking-[-0.02em]">Haroon Bakhsh</h1>
         </div>
-        <p className="mt-1 max-w-[29rem] leading-[1.65] text-[var(--grey-1)]">
+        <p className="mt-1.5 text-pretty text-[16px] leading-[1.5] tracking-[-0.01em] text-[var(--grey-1)]">
           CTO at{" "}
           <span className="whitespace-nowrap">
-            <span className="mx-0.5 -my-1.5 inline-block align-[-0.38em] leading-none [--k:0.31]">
+            <span className="mx-0.5 -my-1.5 inline-block align-[-0.36em] leading-none [--k:0.27]">
               <Sticker name="chrome" tilt={-4} />
             </span>{" "}
             <a href="https://36labs.ai" className="font-medium text-[var(--ink)] hover:text-[var(--accent)]">
@@ -57,7 +57,7 @@ export default function Home() {
           </span>{" "}
           researching creativity in large language models.
         </p>
-        <nav className="mt-3 flex flex-wrap gap-x-4 gap-y-0.5 text-[15px]">
+        <nav className="mt-2.5 flex flex-wrap gap-x-4 gap-y-0.5 text-[15px]">
           {links.map((link) => (
             <a
               key={link.label}
