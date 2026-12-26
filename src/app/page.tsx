@@ -96,7 +96,7 @@ export default function Home() {
       <div className="home-gap home-gap-stickers" />
       <div
         data-sticker-row
-        className="mb-6 flex items-center justify-between gap-2.5 [--k:0.36] max-[380px]:gap-2 max-[380px]:[--k:0.28] sm:justify-start sm:gap-4 sm:[--k:0.56]"
+        className="mb-6 flex items-center justify-between gap-2.5 [--k:0.36] max-[380px]:gap-2 max-[380px]:[--k:0.28] sm:justify-start sm:gap-[19px] sm:[--k:0.56]"
       >
         <Sticker name="crowd" />
         <Sticker name="eye" tilt={-5} />

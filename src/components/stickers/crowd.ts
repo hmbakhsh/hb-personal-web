@@ -3,7 +3,7 @@ import { outline } from "./path";
 // Three people from the 36labs.ai crowd: same proportions, slouch, walk and dot
 // pattern as the site. Body units put the feet at 0 and the crown near -1.
 
-export const CROWD = { width: 172, height: 180 };
+export const CROWD = { width: 140, height: 180 };
 const CELL = 4;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const SAMPLES = [0.17, 0.5, 0.83];
@@ -237,11 +237,13 @@ function person(pose: Pose, { x: centre, feet, height, flip }: Place) {
 
 // Gradients defined next to the drawing in art.tsx.
 const paint = (name: string) => `url(#sticker-crowd-${name})`;
-const LEFT: Place = { x: 46, feet: 160, height: 138, flip: -1 };
-const RIGHT: Place = { x: 126, feet: 160, height: 138, flip: 1 };
-const MIDDLE: Place = { x: 85, feet: 166, height: 150, flip: 1 };
-// White paper behind them, so no slivers of the page show between their legs.
-const BACKING = "M52 98Q80 88 102 72H122V152H52Z";
+const LEFT: Place = { x: 42, feet: 160, height: 138, flip: -1 };
+const RIGHT: Place = { x: 98, feet: 160, height: 138, flip: 1 };
+const MIDDLE: Place = { x: 69, feet: 166, height: 150, flip: 1 };
+// They stand close enough to overlap. These fill what gaps are left: between the
+// people, and between the middle one's feet.
+const BETWEEN = "M46 60H94V152H46Z";
+const FEET = "M61 147H75V163H61Z";
 
 /** `walked` is how far the outer two are through a stride. `up` is the middle one noticing you. */
 export function crowdMarkup(walked: number, up: number) {
@@ -255,12 +257,12 @@ export function crowdMarkup(walked: number, up: number) {
   const dots = (width: number, colour: string, path: string) =>
     `<path fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" d="${path}"/>`;
   return (
-    edge(22, paint("edge"), BACKING + sides + middle.outline) +
-    edge(12, paint("body"), sides) +
+    edge(22, paint("edge"), BETWEEN + sides + middle.outline) +
+    edge(12, paint("body"), BETWEEN + sides) +
     dots(3.4, paint("grey"), left.bodyDots + right.bodyDots) +
     dots(4, "#fff", left.phoneDots + right.phoneDots) +
-    edge(20, paint("edge"), middle.outline) +
-    edge(12, paint("body"), middle.outline) +
+    edge(18, paint("edge"), middle.outline) +
+    edge(12, paint("body"), middle.outline + FEET) +
     dots(3.4, paint("teal"), middle.bodyDots) +
     dots(4, "#fff", middle.phoneDots)
   );
