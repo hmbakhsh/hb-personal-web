@@ -133,58 +133,7 @@ html:has(.home) {
   color: var(--bg);
 }
 
-/* Hides the page until the intro starts. The animation is the failsafe if it never does. */
-.intro-cover {
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  background: var(--bg);
-  animation: intro-failsafe 0s linear forwards;
-}
-
-@keyframes intro-failsafe {
-  to {
-    visibility: hidden;
-  }
-}
-
-.reveal {
-  --rise: 8px;
-  animation: reveal-in 0.6s var(--ease-out) both;
-}
-
-.reveal-near {
-  --rise: 4px;
-}
-
-.reveal-fade {
-  animation: fade-in 0.5s var(--ease-out) both;
-}
-
-@keyframes reveal-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--rise));
-  }
-}
-
-[data-navigated] .reveal,
-[data-navigated] .reveal-fade {
-  animation: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .intro-cover {
-    display: none;
-  }
-
-  .reveal,
-  .reveal-fade {
-    animation-name: fade-in;
-    animation-duration: 0.2s;
-    animation-delay: 0s !important;
-  }
-
   /* The demos explain a sequence, so they jump between its frames. */
   .demo * {
     transition-duration: 1ms !important;

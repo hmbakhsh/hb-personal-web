@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Press_Start_2P } from "next/font/google";
-import EntranceOnFirstLoad from "@/components/EntranceOnFirstLoad";
 import { PageTransitionProvider } from "@/components/PageTransition";
 import "./globals.css";
 
@@ -42,16 +41,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`dark ${geist.variable} ${geistMono.variable} ${pressStart.variable}`}>
-      <head>
-        <noscript>
-          <style>{`.intro-cover { display: none; }`}</style>
-        </noscript>
-      </head>
       <body className="bg-[var(--bg)] text-[var(--ink)] font-sans antialiased">
-        <PageTransitionProvider>
-          <EntranceOnFirstLoad />
-          {children}
-        </PageTransitionProvider>
+        <PageTransitionProvider>{children}</PageTransitionProvider>
       </body>
     </html>
   );

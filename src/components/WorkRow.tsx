@@ -9,13 +9,9 @@ export type Job = {
 
 // A native disclosure, so it opens instantly and works without JavaScript. The
 // shared name keeps one open at a time, so the page always fits the screen.
-export default function WorkRow({ job, delay }: { job: Job; delay: number }) {
+export default function WorkRow({ job }: { job: Job }) {
   return (
-    <details
-      name="work"
-      className="reveal reveal-near group text-[15px] leading-[1.6]"
-      style={{ animationDelay: `${delay}s` }}
-    >
+    <details name="work" className="group text-[15px] leading-[1.6]">
       <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-md py-[5px] outline-offset-4 [&::-webkit-details-marker]:hidden">
         <img
           src={job.logo}

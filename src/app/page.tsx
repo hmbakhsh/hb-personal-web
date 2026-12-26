@@ -26,11 +26,6 @@ const previousWork: Job[] = [
   },
 ];
 
-// Seconds. Gaps shrink down the page so the entrance reads as one wave.
-const WORK_DELAYS = [0.12, 0.2];
-const PROJECT_DELAYS = [0.3, 0.34, 0.37];
-const STICKERS_DELAY = 0.42;
-
 // Phones get the short label so all four fit on one row.
 const links = [
   { label: "X", url: "https://x.com/hmbakhsh" },
@@ -39,12 +34,12 @@ const links = [
   { label: "h@hbak.co", short: "Email", url: "mailto:h@hbak.co" },
 ];
 
-const headingClass = "reveal-fade mb-1.5 text-[15px] leading-[1.6] text-[var(--grey-2)]";
+const headingClass = "mb-1.5 text-[15px] leading-[1.6] text-[var(--grey-2)]";
 
 export default function Home() {
   return (
     <main className="home mx-auto flex min-h-dvh max-w-[35rem] flex-col overflow-x-clip px-6 sm:overflow-x-visible">
-      <header className="reveal text-[19px] leading-[1.6] tracking-[-0.012em]">
+      <header className="text-[19px] leading-[1.6] tracking-[-0.012em]">
         <div className="flex items-center gap-2.5">
           <Avatar size={28} />
           <h1 className="font-semibold tracking-[-0.02em]">Haroon Bakhsh</h1>
@@ -84,33 +79,24 @@ export default function Home() {
       </header>
 
       <section className="mt-[var(--gap)]">
-        <h2 className={headingClass} style={{ animationDelay: "0.08s" }}>
-          Previously
-        </h2>
-        {previousWork.map((job, i) => (
-          <WorkRow key={job.name} job={job} delay={WORK_DELAYS[i]} />
+        <h2 className={headingClass}>Previously</h2>
+        {previousWork.map((job) => (
+          <WorkRow key={job.name} job={job} />
         ))}
       </section>
 
       <div className="home-gap" />
       <section>
-        <h2 className={headingClass} style={{ animationDelay: "0.26s" }}>
-          Side projects
-        </h2>
-        {projects.map((project, i) => (
-          <ProjectRow
-            key={project.slug}
-            project={project}
-            delay={PROJECT_DELAYS[Math.min(i, PROJECT_DELAYS.length - 1)]}
-          />
+        <h2 className={headingClass}>Side projects</h2>
+        {projects.map((project) => (
+          <ProjectRow key={project.slug} project={project} />
         ))}
       </section>
 
       <div className="home-gap home-gap-stickers" />
       <div
         data-sticker-row
-        className="reveal-fade mb-6 flex items-center justify-between gap-2.5 [--k:0.36] max-[380px]:gap-2 max-[380px]:[--k:0.28] sm:justify-start sm:gap-[18px] sm:[--k:0.46]"
-        style={{ animationDelay: `${STICKERS_DELAY}s` }}
+        className="mb-6 flex items-center justify-between gap-2.5 [--k:0.36] max-[380px]:gap-2 max-[380px]:[--k:0.28] sm:justify-start sm:gap-[18px] sm:[--k:0.46]"
       >
         <Sticker name="sitting" />
         <Sticker name="eye" tilt={-5} />
